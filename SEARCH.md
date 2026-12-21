@@ -62,3 +62,23 @@ cadical -t 420 --seed=16 r16.cnf
 python3 search48.py --case filtered filtered.cnf
 cadical -t 180 --seed=16 filtered.cnf
 ```
+
+## Revision 5
+
+Keeping 31 leaves cannot leave a 17-product remainder. [Pages 14–16](paper.pdf#page=14) also exclude 28 through 30, and narrow the 27-term case to [192 lists of five omitted leaves](open27.json). For each list, the binary bound is 21 and the budget is 21.
+
+We ran two further CaDiCaL experiments modulo four. Both returned UNKNOWN.
+
+| Case | Variables | Clauses | Seconds | Seed | Conflicts |
+|---|---:|---:|---:|---:|---:|
+| All 48 products free | 1,611,697 | 5,618,931 | 240 | 31 | 525,012 |
+| 27 fixed, 21 free | 695,884 | 2,428,260 | 150 | 27 | 616,786 |
+
+```sh
+python3 search48.py full.cnf
+cadical -t 240 --seed=31 full.cnf > full.out
+python3 searchkeep.py next.cnf --omit 0 1 2 20 28
+cadical -t 150 --seed=27 next.cnf > next.out
+```
+
+Only that one 27-term case was sent to the SAT solver. If a run returns a model, use `python3 searchkeep.py next.out --check --omit 0 1 2 20 28`. The program subtracts the retained terms in Section 7 coordinates. It checks all entries modulo four and also tests the signed representatives over the integers. A failed test of those representatives leaves other lifts open.

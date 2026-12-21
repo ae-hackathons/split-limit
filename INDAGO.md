@@ -1,8 +1,21 @@
 # Audit record
 
+## Revision 5 · local only
+
+[Source archive](indago.zip) · [Kernel summary](kernel-summary.json) · [Counts](retention.txt) · [Paper, pages 14–16](paper.pdf#page=14)
+
+Indago’s local intake recognized all seven Lean modules with no unplaced files or open intake questions. Lean and Mathlib 4.19.0 compiled the archived sources. The local checker replayed **62 theorem declarations** including generated declarations with no rejections, kernel errors or nonstandard axioms. All source archive checksums matched.
+
+[Retain.lean](Retain.lean) proves that an isolated additional leaf raises a given lower bound by one over a binary field. Its hypotheses include two isolating functionals and the lower bound for the core. The 17-product base bound, the lattice certificate and the multi-label argument use the written proof and separate computations. The entire 27-term limit has no end-to-end Lean proof. Both new SAT runs ended inconclusively.
+
+A preliminary multi-label calculation overcounted the savings by ignoring products left after projection. The published calculation subtracts those products and leaves [192 unresolved cases](open27.json) at 27 retained terms. It makes no exclusion below 27. No hosted review or charge was requested for this revision.
+
+ZIP SHA-256
+`985ac77c6c740a6d4f2e57244c5fb93a05784333ac3f5604d5dcaab0f38733ea`
+
 ## Revision 4 · local only
 
-[Source archive](indago.zip) · [Kernel summary](kernel-summary.json) · [Enumeration](exclude16.txt) · [Paper, pages 11–13](paper.pdf#page=11)
+[Source archive](indago-v4.zip) · [Kernel summary](kernel-summary-v4.json) · [Enumeration](exclude16.txt) · [Paper, pages 11–13](paper.pdf#page=11)
 
 Local Indago intake placed every file and found no open intake questions. Lean and Mathlib 4.19.0 compiled six archived modules. Indago’s Check.lean replayed **53 theorem declarations** including generated declarations, with no kernel errors, rejections or nonstandard axioms. The archived files match the sources and SHA-256 manifest.
 

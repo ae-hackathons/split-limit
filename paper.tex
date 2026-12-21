@@ -11,7 +11,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \begin{document}
-{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad REVISION 4}
+{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad REVISION 5}
 \bigskip
 
 {\Huge Five products must change}\par
@@ -294,4 +294,61 @@ Enough active masks on every slice & 0\\
 This contradiction proves the binary bound. Reducing integer products modulo two cannot increase their number. Theorem 2 now excludes retaining 32 terms with a budget of 48. A different integer formula could still exist.
 
 \textbf{Audit.} \texttt{Four.lean} proves the removal inequality, character and weight identities, and counting implications. The symmetry and finite data checks use \texttt{restrict16.py} and \texttt{exclude16.cpp}. The complete proof is not formalized in Lean. The independent 15-product argument on pages 9--10 is unnecessary for this bound.
+\newpage
+\section{What if we keep 31 terms?}
+\begin{theorem}
+Under the transformations of Section 6, a 48-product integer formula retains at most 27 of the 48 specified Lille terms. In particular, after retaining 31 terms the remainder requires at least 18 integer products.
+\end{theorem}
+We first fix the coordinates. Suppose that $m\ge25$ terms are retained. Section 6 gives $m\le32$. At most seven of the sixteen stars can contribute fewer than two terms, so at least nine contribute both leaves. No center can occur in these nine.
+
+\textbf{A robust lattice certificate.} Work in the integral leaf coordinates of Section 7. In each mode and among the leaves of any nine complete stars, four cyclic products generate $M_4(\Z)$ as a ring. Here is the finite test. Write each product as $u_i v_i^T$ with integer columns. Require both families of four columns to have determinant $\pm1$, and require the directed graph with arrows $i\to j$ for $|v_i^Tu_j|=1$ to be strongly connected. Multiplying along paths gives all $u_i v_j^T$ up to sign, which span the integer matrix ring. In each mode 1,128 quartets pass. Testing all $\binom{16}{9}=11,440$ choices gives full coverage.
+
+Any further basis change preserving integrality of the retained leaves must therefore be scalar times unimodular in each mode, by the lattice argument of Section 7. A center's three numerator contents in those coordinates multiply to 1,024. Its tensor has denominator scale $16^3=4,096$, so some coefficient is nonintegral. Neither rescaling with product one nor unimodular transformations can change this obstruction. Hence only leaves remain. Put $t=32-m$. Up to unimodular equivalence the new remainder is
+\[
+ D_J=D_*+\sum_{i\in J}a_i\ot b_i\ot c_i,\qquad |J|=t\le7,
+\]
+where $J$ contains omitted leaves and the factors are the primitive integer triples from Section 7.
+
+\textbf{Labels modulo two.} Reduce now over $\F$. In each mode call the image of $E_d$ from Section 8 the core space. Each has dimension eight because restriction is a left inverse. Quotient a leaf vector by subtracting the reconstruction of its restricted coordinates. The 32 resulting labels are nonzero and take eight distinct, linearly independent values per mode. In each mode the full leaf vectors are pairwise distinct and the 32 products of the other two vectors are linearly independent. These binary computations are in \texttt{retention.py}.
+\newpage
+\section{Removing one product or several}
+We prove $\operatorname{rank}_{\F}D_J\ge17+t$ for $0\le t\le4$. The base case follows from Theorem 5 by restriction.
+
+\textbf{One omitted leaf.} More generally suppose that one leaf has a unique label among $J$ in two modes. Take these modes first and second, and choose linear functionals $x,y$ vanishing on the respective core spaces and on every other omitted leaf in their respective modes, taking value one on that leaf. This is possible by independence of the distinct labels.
+
+In any decomposition into $n$ products, contraction with $x$ in the first mode gives the nonzero outer product of the other two leaf vectors. Some decomposing first vector $p$ therefore has $x(p)=1$. Act by $I-px$ in mode one and by $I-b_i y$ in mode two. The first map kills a decomposing term. The second kills the specified leaf on the target side. Both preserve the core and all other omitted leaves. Thus $D_{J\setminus\{i\}}$ needs at most $n-1$ products. This proves the induction step in this case and handles all 32 single omissions. In particular the proposed $31+17$ construction cannot work.
+
+\textbf{Several labels at once.} Choose an ordering of the modes, denoted $A,B,C$. Restrict each ambient space to its core plus lifts of labels present in $J$ by a projection fixing those vectors. In $A$ let the number of labels be $k$. The quotient vectors of the decomposing terms span all $k$ directions. Indeed the corresponding slices are sums of disjoint nonempty groups of the independent complementary outer products.
+
+Choose $k$ decomposing terms whose quotient vectors form a basis. Their actual $A$ vectors span the graph of a linear section of the quotient. Project $A$ onto the core along this graph. This kills at least $k$ decomposing terms and at most one leaf per label, because the projection kernel has just one lift per label. Write $U$ for the surviving leaves, $r=|U|$, and $e,f$ for their numbers of distinct $B,C$ labels.
+
+We check independence of the full $B$ vectors and of the full $C$ vectors among the $t$ leaves before applying the next step. The $e$ nonempty quotient slices in $B$ are linearly independent. Indeed each is a sum over a disjoint group of surviving terms. Within any proposed relation, a dual functional selecting an individual $C$ vector isolates its nonzero projected $A$ vector. Thus the remaining decomposition contains $e$ terms with independent $B$ quotient vectors. Projecting $B$ onto its core along the span of these terms' $B$ vectors removes at least $e$ more terms.
+\newpage
+\section{Counting what the projections leave behind}
+The last projection in $C$ can be chosen freely. Pick one original surviving leaf vector for each of the $f$ distinct $C$ labels, and kill those vectors while fixing the core. This is possible by independence of the labels. All three projections preserve $D_*$, but as many as $r-f$ leaf products may still be present. Adding these back to the projected decomposition over $\F$ gives
+\[
+      17\le \operatorname{rank}_{\F}D_* \le n-k-e+(r-f),
+      \qquad n\ge 17+k+e+f-r.
+\]
+The subtraction of $r-f$ is essential. Merely counting how many terms were killed in the decomposition would overstate the bound.
+
+For a fixed first mode the checker tries every possible set of leaves killed at the first projection, including no loss in any given label class. It minimizes $k+e+f-r$ over those choices, then maximizes this guarantee over the three choices of first mode. A guarantee at least $t$ proves the induction step directly. The singleton test is used first and requires only the previous level.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$t$ & Omission sets & Singleton & Direct & Unresolved\\
+\midrule
+1 & 32 & 32 & 0 & 0\\
+2 & 496 & 496 & 0 & 0\\
+3 & 4,960 & 4,960 & 0 & 0\\
+4 & 35,960 & 35,600 & 360 & 0\\
+5 & 201,376 & 200,608 & 576 & 192\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $0\le t\le4$ the total is at least $(32-t)+(17+t)=49$, proving Theorem 6. At $t=5$ all 192 unresolved cases have guarantee four, giving a lower bound of 21 for a budget of 21. For example, return the leaves numbered $0,1,2,20,28$ to the remainder. We have no 21-product decomposition or refutation for that target. Other approaches to 48 are also open.
+
+\textbf{Verification.} \texttt{Retain.lean} proves the singleton step for a binary field with isolating functionals, including existence of a pivot, projection of a finite decomposition and the one-product increase given a core bound. It checks the final arithmetic implications. The lattice argument, multi-label projection argument and interpretation of \texttt{retention.py} are on paper. The binary bound of Theorem 5 remains computer-assisted. The list \texttt{open27.json} records omitted leaf indices in catalogue order, starting at zero.
 \end{document}
