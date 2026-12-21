@@ -33,11 +33,22 @@ article{max-width:760px;margin:45px auto}footer{border-top:1px solid;padding-top
 <article><h2>Exactly 32 can become integral.</h2>
 <p>The middle term of each group conflicts with both neighbors. If we keep either conflicting pair, an expression that must be an integer equals ½. At most two terms per group can survive. We found a single change of basis that makes all 32 outer terms integral together.</p>
 <p>These groups show just the conflicts needed for the proof. A selection with no displayed conflicts might still be impossible.</p>
-<small>REVISION 5 / THE 31-TERM TEST</small>
+<small>THE 31-TERM TEST</small>
 <h2>Dropping one still costs 49.</h2>
 <p>Keep 31 terms and there’s room for 17 more. The remainder requires at least 18. If a 17-product completion existed, two projections would turn it into a 16-product solution for the previous remainder. We ruled that out.</p>
 <p>We extended this argument through 28 retained terms. <b>Any 48-product integer formula keeps at most 27</b> under these basis changes and rescalings. Of 201,376 ways to omit five outer terms, 192 remain unresolved. Try one above. Each needs a 21-product completion.</p>
 <p><a href="paper.pdf#page=14">Proof, pages 14–16</a> · <a href="retention.txt">Counts</a> · <a href="open27.json">192 open cases</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/Retain.lean">Lean proof of the projection step</a></p>
+<small>REVISION 6 / KEEP 27</small>
+<h2>192 choices, one binary problem.</h2>
+<p>Every remaining case can be converted to the first case and back when we work modulo two. The conversions preserve the number of products needed. Pick a case to check all 4,096 coefficients in each direction.</p>
+<section>
+<label for="case27">Omitted Lille terms</label>
+<select id="case27" style="display:block;margin:14px 0;font:inherit;max-width:100%"></select>
+<button id="check27">Check both directions</button>
+<output id="result27" style="display:block;margin-top:14px" aria-live="polite"></output>
+</section>
+<p>Five pivot steps remove five products. A solution with 21 products would give a solution with 16 for at least one of 159 smaller binary tests. Passing a binary test alone would leave the integer problem open.</p>
+<p><a href="paper.pdf#page=17">Theorem 7 and proof</a> · <a href="maps27.json">Conversion matrices</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/Transport.lean">Lean lemmas</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/SEARCH.md">Search results</a></p>
 <small>THE 16-PRODUCT TEST</small>
 <h2>Keeping 32 costs at least 49.</h2>
 <p>After those 32 terms, the remainder is an <a href="residual.json">8 × 8 × 8 integer tensor</a>. We need it to fit into 16 products. It requires at least 17, even when we only track whether each number is odd or even.</p>
@@ -68,14 +79,14 @@ article{max-width:760px;margin:45px auto}footer{border-top:1px solid;padding-top
 <div class="matrices"><div>Input A<div class="grid"></div></div><div>Input B<div class="grid"></div></div><div>Standard · 64<div class="grid"></div></div><div>Shortcut · 47<div class="grid"></div></div></div>
 <div role="status" id="answer"></div>
 </section>
-<article><p><b>Unreviewed draft.</b> The hosted Indago report covers the original paper only. It passed the Lean check, then a quota stopped the review. Revision 5 has local checks. <a href="https://github.com/ae-hackathons/split-limit/blob/main/INDAGO.md">Audit details</a></p><small>FROM AN EXAMPLE TO A PROOF</small><h2>Could one extra product fix it?</h2>
+<article><p><b>Unreviewed draft.</b> The hosted Indago report covers the original paper only. It passed the Lean check, then a quota stopped the review. Revision 6 has local checks. <a href="https://github.com/ae-hackathons/split-limit/blob/main/INDAGO.md">Audit details</a></p><small>FROM AN EXAMPLE TO A PROOF</small><h2>Could one extra product fix it?</h2>
 <p>The demo uses the binary coefficients as ordinary zeros and ones. A mismatch only rules out that simple choice. We let every coefficient change by any even amount, then let four products be replaced by five completely new ones.</p>
 <p>There are <b>178,365</b> ways to choose four products. A linear test left just <b>54</b> cases in the part of the proof where the new factors stay inside the old spans. Each case gave 92 candidate bases. All 4,968 failed. The paper handles the other cases separately.</p>
 <h2>What still might work?</h2>
 <p>A 48-product integer formula can keep at most 42 of the original 47 complete terms modulo two. Each term includes the weights that send its result to the output cells. Changing at least five terms is necessary. Whether any 48-product integer formula exists remains open.</p>
 <p><a href="paper.pdf">Read the sixteen-page argument</a> · <a href="indago.zip">Download the audit package</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/INDAGO.md">Verification scope</a></p></article>
 <footer>Tiago de Gaspari · AI-assisted preprint · Coefficients adapted from <a href="https://github.com/google-deepmind/alphatensor">AlphaTensor</a>, © 2022 DeepMind Technologies Limited, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
-<script src="demo.js"></script><script>
+<script src="check27.js"></script><script src="demo.js"></script><script>
 const el=id=>document.getElementById(id),grids=[...document.querySelectorAll('.grid')]
 let inputs=[0x8421,0x8421],mod=2
 grids.forEach((grid,d)=>{
@@ -154,10 +165,29 @@ function selectOmissions(t){
  for(const i of leaves)if(!t.includes(i))keep.add(i)
  show()
 }
-let example=0
+let example=1
 el('oneLess').onclick=()=>selectOmissions([0])
-el('tryOpen').onclick=()=>selectOmissions(omissions[example++%omissions.length])
-el('oneLess').click()
+el('tryOpen').onclick=()=>{
+ const i=example++%omissions.length
+ selectOmissions(omissions[i])
+ el('case27').value=i
+ el('result27').textContent=''
+}
+el('tryOpen').click()
+omissions.forEach((v,i)=>el('case27').add(new Option((i+1)+' / 192  ·  '+v.join(', '),i)))
+el('case27').value=1
+el('case27').onchange=()=>{el('result27').textContent='';selectOmissions(omissions[+el('case27').value])}
+el('check27').onclick=async()=>{
+ const box=el('case27'),result=el('result27'),id=+box.value
+ box.disabled=el('check27').disabled=true
+ result.textContent='Loading the two maps…'
+ try{
+  const [leaves27,maps]=await Promise.all(['leaves.json','maps27.json'].map(x=>fetch(x).then(r=>r.json())))
+  const n=verify27(leaves27,omissions[0],maps[id])
+  result.textContent=n.toLocaleString('en-US')+' / 8,192 coefficients match between cases 1 and '+(id+1)+'.'
+ }catch{result.textContent='Could not load the maps. Open the hosted demo or use node test.cjs locally.'}
+ finally{box.disabled=el('check27').disabled=false}
+}
 const planeData=[[21, 42, 143, 997234, 163002, 0], [21, 143, 42, 901562, 230512, 0], [21, 165, 42, 997234, 163002, 0], [42, 143, 21, 901562, 230512, 0], [42, 154, 21, 997234, 163002, 0], [63, 143, 21, 901562, 230512, 0], [63, 154, 21, 997234, 163002, 0]]
 for(const [x,y,z,n,hits,left] of planeData){
  const button=document.createElement('button')

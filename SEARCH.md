@@ -1,5 +1,32 @@
 # Direct search for a 48-product algorithm
 
+## Revision 6
+
+All 192 cases were searched separately over both rings. Every solver run returned UNKNOWN. A timeout leaves feasibility open. The binary equivalence and five-pivot argument on [pages 17–18](paper.pdf#page=17) are independent of these runs.
+
+| Target | Cases | Seconds per case | Total conflicts |
+|---|---:|---:|---:|
+| [Binary 11×11×11, 21 terms](sweep.txt) | 192 | 3 | 4,901,067 |
+| [Modulo four 16×16×16, 21 terms](sweep4.txt) | 192 | 3 | 110,125 |
+| [Binary 8×8×8 shifts, 16 terms](shifts.txt) | 159 | 2 | 3,770,739 |
+| Unrestricted modulo four, 48 terms | 1 | 200 | 326,106 |
+
+The short runs give coverage across cases. They explore only a fraction of each search space. The shifted tests are alternatives. Ruling out the route by this condition would require excluding all of them. An exploratory four-space test on the core with the added product of masks (1,64,5) was also inconclusive. Its 672 complete sorted triples exceeded the cutoff of the earlier repeat test.
+
+Use CaDiCaL 2.1.2 on PATH and Python 3.10+ with NumPy. Keep assertions enabled. Timings and conflict counts vary.
+
+```sh
+python3 sweep.py
+python3 sweep4.py
+python3 shifts.py
+python3 search48.py full.cnf
+cadical -t 200 --seed=27 full.cnf
+```
+
+The first two logs identify the zero-based case, omitted catalogue terms, status and conflicts. The third identifies the first-factor mask in the shift. The binary encoder uses the first eight restricted coordinates and the three independent labels in each mode. The certificate checks all 255,552 entries of those compressed targets. The modulo-four encoder uses the original 16 coordinates. It shares the circuit between instances, changing the 8,192 output bits and checking the first instance against a fresh encoding.
+
+## Earlier searches
+
 **Revision 4.** The [four-space argument](paper.pdf#page=11) now excludes both residual instances at 15 and 16 products, even modulo two. This conclusion follows from [exhaustive necessary tests](exclude16.txt). The historical SAT runs below timed out. The full 48-product instance remains unresolved.
 
 A universal integer algorithm would survive reduction modulo four. The unrestricted search allows arbitrary coefficients modulo four for every factor in all 48 products. It requires no overlap with the rational or binary reference schemes. See [Section 9](paper.pdf#page=8) for the two symmetry conventions and [search48.py](search48.py) for the encoder.

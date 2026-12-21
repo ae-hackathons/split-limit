@@ -1,6 +1,6 @@
-# Five products must change · revision 5
+# Five products must change · revision 6
 
-[Interactive demo](https://ae-hackathons.github.io/split-limit/) · [Sixteen-page paper](paper.pdf) · [New argument, page 14](https://ae-hackathons.github.io/split-limit/paper.pdf#page=14) · [Verification scope](INDAGO.md)
+[Interactive demo](https://ae-hackathons.github.io/split-limit/) · [Eighteen-page paper](paper.pdf) · [New argument, page 17](https://ae-hackathons.github.io/split-limit/paper.pdf#page=17) · [Verification scope](INDAGO.md)
 
 Can two 4×4 matrices be multiplied with 48 bilinear products over every ring? **The unrestricted question remains open.** An integer formula would work over arbitrary rings, preserving factor order even for noncommuting inputs.
 
@@ -17,6 +17,20 @@ Use Python 3.10+ without optimization. The new enumeration requires NumPy and a 
 2. Run `python3 verify.py` for the earlier binary argument. Allow several minutes.
 3. Run `lake build` with Lean and Mathlib 4.19.0. [Orbit.lean](Orbit.lean) includes the integer coefficient table, trace certificate and counting argument. [Integral.lean](Integral.lean) proves the sandwich bound with rational rescalings and checks arithmetic gate identities. [Attain.lean](Attain.lean) checks the 32 divisibility witnesses. [Barrier.lean](Barrier.lean) covers algebra in the binary argument. [Tight.lean](Tight.lean) checks the plane argument, group counts, basis options, duality and rank lemmas. The paper and executable checks supply the remaining steps. The complete results are not formalized end to end.
 4. Run `pdflatex paper.tex` twice. Open index.html for the demo. Run `node test.cjs` for its binary test.
+
+### Reproduce the 27-term reduction
+
+[Theorem 7](paper.pdf#page=17) reduces the 192 cases to **one binary tensor**. A 21-product completion would also solve at least one of [159 smaller binary problems](shifts.json) with 16 products. Neither implication gives an integer construction.
+
+```sh
+python3 orbit27.py | diff orbit27.txt -
+python3 orbit27.py --export | tail -1 | diff maps27.json -
+python3 shifts.py --export | tail -1 | diff shifts.json -
+node test.cjs
+lake build
+```
+
+[Python](orbit27.py) checks 1,572,864 coefficients. [JavaScript](check27.js) independently applies the exported maps to remainders built from the trace tensor and the leaf masks. Each row mask uses the least significant bit for coordinate zero. [Transport.lean](Transport.lean) verifies the general implications of tensor maps and pivot deletion. Data, the choice of five pivots and earlier computer-assisted bounds remain outside that proof. See [search instructions](SEARCH.md) for the binary and modulo-four sweeps.
 
 ### Reproduce the 31-term test and the stronger retention limit
 
@@ -70,4 +84,4 @@ Run `python3 search48.py full.cnf` for all 48-product formulas modulo four, or `
 - Copyright 2022 DeepMind Technologies Limited. The 47 binary triples in verify.py and demo.js adapt [AlphaTensor](https://github.com/google-deepmind/alphatensor/tree/1949163da3bef7e3eb268a3ac015fd1c2dbfc767/algorithms), factorizations_f2.npz, key 4,4,4, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each column is packed in row order with bit 0 first. Source archive SHA-256 is 70f09f349d8d2874ef0e0e089459c7320f5aa3eef277df5ffa67f573709db2da.
 - [Fawzi et al.](https://doi.org/10.1038/s41586-022-05172-4) give the binary formula. An [earlier preprint](https://proofxiv.org/papers/e30bb664-4af4-4072-98ca-7b84c02e631a) addresses a correction retaining all 47 terms.
 
-Tiago de Gaspari · Independent AI-assisted research draft. Research priority and the full argument await independent review. The hosted Indago link covers only the original submission. The [revision 5 ZIP](indago.zip) includes the sources required for local checks.
+Tiago de Gaspari · Independent AI-assisted research draft. Research priority and the full argument await independent review. The hosted Indago link covers only the original submission. The [revision 6 ZIP](indago.zip) includes the sources required for local checks.

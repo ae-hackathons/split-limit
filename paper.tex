@@ -11,7 +11,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \begin{document}
-{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad REVISION 5}
+{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad REVISION 6}
 \bigskip
 
 {\Huge Five products must change}\par
@@ -351,4 +351,49 @@ $t$ & Omission sets & Singleton & Direct & Unresolved\\
 For $0\le t\le4$ the total is at least $(32-t)+(17+t)=49$, proving Theorem 6. At $t=5$ all 192 unresolved cases have guarantee four, giving a lower bound of 21 for a budget of 21. For example, return the leaves numbered $0,1,2,20,28$ to the remainder. We have no 21-product decomposition or refutation for that target. Other approaches to 48 are also open.
 
 \textbf{Verification.} \texttt{Retain.lean} proves the singleton step for a binary field with isolating functionals, including existence of a pivot, projection of a finite decomposition and the one-product increase given a core bound. It checks the final arithmetic implications. The lattice argument, multi-label projection argument and interpretation of \texttt{retention.py} are on paper. The binary bound of Theorem 5 remains computer-assisted. The list \texttt{open27.json} records omitted leaf indices in catalogue order, starting at zero.
+\newpage
+\section{One binary problem for all 192 choices}
+\begin{theorem}
+The 192 remaining remainders for 27 retained terms have the same tensor rank over $\F$. If any admits 21 integer products, one of the 159 binary tests in the next section must admit 16 products.
+\end{theorem}
+
+Take the omitted catalogue indices $0,1,2,20,28$ as reference. Each of the three modes has two pairs of equal labels and one singleton. The singleton leaves, in mode order $A,B,C$, are $2,1,0$. Call them the peripherals. The two remaining leaves are called hubs. Their labels in each mode agree with those of the peripherals indicated here:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Leaf & $A$ & $B$ & $C$\\
+\midrule
+28 & 1 & 0 & 2\\
+20 & 0 & 2 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use the eight core basis vectors and the three actual peripheral vectors, in that order, in each mode. The last three vectors lift independent labels. Write them as $a_i,b_i,c_i$ for $i=0,1,2$ in peripheral order (so $i=0$ means catalogue leaf 2). Denote a core vector by its decimal bit mask in brackets, with bit zero first. In these coordinates the target is the core $S$ plus the three products $a_i\ot b_i\ot c_i$ and
+\begin{align*}
+ (a_1+[161])&\ot(b_2+[211])\ot(c_0+[11]),\\
+ (a_2+[96])&\ot(b_0+[2])\ot(c_1+[163]).
+\end{align*}
+
+\textbf{Certificate.} The same label pattern occurs in every case. The checker generates triples of invertible binary maps preserving $S$, beginning with the generators in \texttt{symmetries.json}. Their action on the six displayed masks gives 384 distinct images covering all 192 signatures. Extend these maps by the identity on the three peripheral coordinates. Compose with the coordinate extraction and embedding to obtain maps between the original sixteen-dimensional spaces.
+
+Independently of the enumeration method, \texttt{maps27.json} gives three matrices in each direction per case, encoded by row masks. Applying them to the full remainders checks $192\cdot2\cdot4096$ entries. The maps need only carry one tensor to the other in each direction. Each simple tensor maps to a simple tensor or zero, proving equal rank. This argument makes no assertion about equivalence over the integers.
+\newpage
+\section{Five pivots reduce the test to eight coordinates}
+Suppose the reference target has a decomposition of length at most 21. We work in the eleven coordinates just described. For a coordinate functional $x$ with nonzero contraction, some decomposing factor $p$ satisfies $x(p)=1$. Applying $I-px$ in that mode eliminates one product and fixes every vector annihilated by $x$. A free projection below means a map chosen on the target side, with no saving charged.
+
+\textbf{Three peripheral pivots.} Apply this rule successively to the $a_0,b_1,c_2$ coordinates. Each occurs in just one peripheral product. Earlier projections change only the corresponding peripheral and leave the other pending contractions nonzero. This removes three products. The first peripheral now has the form $a'_0\ot b_0\ot c_0$ with $a'_0$ supported on the core and $a_1,a_2$. Project $A$ freely onto the core killing $a_1,a_2$. This kills the other two peripherals, regardless of their altered factors. The remaining target costs at most 18 products and equals
+\begin{align*}
+ S &+ t\ot b_0\ot c_0\\
+   &+ [161]\ot(b_2+[211])\ot(c_0+[11])\\
+   &+ [96]\ot(b_0+[2])\ot(c_1+[163])
+\end{align*}
+for some eight-bit $t$.
+
+\textbf{Two hub pivots.} Pivot on $b_2$ and then on $c_1$. Each contraction is nonzero because it comes from just one hub with both complementary vectors nonzero. The first pivot leaves the second hub intact. Only the $B$ factor of the first hub and the $C$ factor of the second hub change. At most 16 products remain. Project $B,C$ freely to their cores, sending $b_0$ to $[2]$ and $c_0$ to $[11]$. This kills both hubs via their unchanged factors, leaving
+\[
+ S+t\ot[2]\ot[11].
+\]
+Theorem 5 excludes $t=0$. Of the 384 core actions used here, two fix the ordered pair $([2],[11])$. Their action on the nonzero $t$ gives 63 singletons and 96 pairs, verified in \texttt{shifts.py}. This proves Theorem 7. These tests are necessary only. Even finding a binary decomposition for a shift would leave the reverse construction and integer equations to solve.
+
+\textbf{Scope.} \texttt{Transport.lean} proves rank transport in both directions and the single pivot implication. The five applications above and the concrete data checks remain outside Lean. The unrestricted 48-product problem remains open.
 \end{document}

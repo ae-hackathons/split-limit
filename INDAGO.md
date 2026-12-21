@@ -1,8 +1,19 @@
 # Audit record
 
+## Revision 6 · local only
+
+[Source archive](indago.zip) · [Kernel summary](kernel-summary.json) · [Maps](maps27.json) · [Theorem 7](paper.pdf#page=17)
+
+Local Indago intake placed every file and recognized eight Lean modules with no open questions. The archive compiled with Lean and Mathlib 4.19.0. All 33 source checksums matched the workspace. The standalone replay first failed to locate the Lean subprocess. Running Indago’s Check.lean in the Lake environment on the matching build replayed **67 theorem declarations** with no rejections, kernel errors or nonstandard axioms.
+
+[Transport.lean](Transport.lean) proves that three linear maps transport a rank bound, that maps in both directions give equivalent bounds, and that a binary pivot allows removal of one product under the stated hypotheses. The 192 concrete map pairs were checked in Python and JavaScript. The five pivot choices and the 159 alternatives are justified in the written proof with separate computations. This is a partial formalization. All [solver runs](SEARCH.md#revision-6) timed out. No hosted review or charge was requested for this revision.
+
+ZIP SHA-256
+`49c44f617087ed444f6e94fa8b5e108637a67e309d102677d701b64f07eaa473`
+
 ## Revision 5 · local only
 
-[Source archive](indago.zip) · [Kernel summary](kernel-summary.json) · [Counts](retention.txt) · [Paper, pages 14–16](paper.pdf#page=14)
+[Source archive](indago-v5.zip) · [Kernel summary](kernel-summary-v5.json) · [Counts](retention.txt) · [Paper, pages 14–16](paper.pdf#page=14)
 
 Indago’s local intake recognized all seven Lean modules with no unplaced files or open intake questions. Lean and Mathlib 4.19.0 compiled the archived sources. The local checker replayed **62 theorem declarations** including generated declarations with no rejections, kernel errors or nonstandard axioms. All source archive checksums matched.
 

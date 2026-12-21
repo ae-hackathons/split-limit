@@ -9,3 +9,5 @@ Revision 3 asks whether the compressed tensor S in Section 8 admits a decomposit
 Revision 4 resolves the residual question negatively by proving a binary rank lower bound of 17. It follows that a 48-product integer algorithm can retain at most 31 of the Lille terms under the stated transformations. The unrestricted question remains open.
 
 Revision 5 asks whether retaining 31 terms can leave only 17 products to find. Under the transformations of Section 6, at least 18 are necessary. The argument also excludes retaining 28, 29 or 30. There are 192 remaining candidate omission sets at 27. Their feasibility and the unrestricted question remain unresolved.
+
+Revision 6 asks whether any of those 192 cases admits 21 integer products. Theorem 7 reduces their binary feasibility to one common problem and gives 159 smaller necessary alternatives. The integer problem is still open.
