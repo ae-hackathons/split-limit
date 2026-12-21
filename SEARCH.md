@@ -9,6 +9,8 @@ A universal integer algorithm would survive reduction modulo four. The unrestric
 | 8×8×8 residual, 16 products | 68,577 | 237,203 | UNKNOWN |
 | 4×4, 48 products | 1,611,697 | 5,618,931 | UNKNOWN |
 
+A second unrestricted search with `cadical -t 300 --seed=48 full.cnf` also returned UNKNOWN after 759,322 conflicts. No branch is treated as an impossibility proof.
+
 The 2×2 control passed coefficient checks modulo four. Its signed representatives did not work over the integers. This illustrates why a satisfying assignment alone would not resolve the question. UNKNOWN is inconclusive.
 
 ## Reproduce
