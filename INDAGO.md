@@ -1,8 +1,21 @@
 # Audit record
 
+## Revision 3 · local only
+
+[Source archive](indago.zip) · [Kernel summary](kernel-summary.json) · [Net counts](nets-results.txt) · [Plane counts](planes-results.txt)
+
+Local Indago intake found one Lean project with five modules, no open intake questions and no unplaced files. Lean and Mathlib 4.19.0 compiled the archived sources. Indago’s Check.lean replayed **43 theorem declarations** including generated declarations. There were no kernel errors, rejections or nonstandard axioms. All archived files were checked against the working sources and ZIP checksums.
+
+[Tight.lean](Tight.lean) adds nine results on incidence, pair multiplicities, tight planes, group and subset sizes, duality, binary basis choices, dimension gaps and shared columns. The proof that this specific tensor needs at least 16 products combines these lemmas with the mathematical argument on [pages 9–10](paper.pdf#page=9) and separate Python and C++ enumerations. The enumerations were run locally outside Indago. The complete lower bound has no end-to-end Lean proof. All three [direct searches](SEARCH.md#revision-3) were inconclusive.
+
+No hosted review was requested for this revision. The hosted link below covers revision 1 only. No new hosted charge was incurred.
+
+ZIP SHA-256
+`89e683230a1e8fc5d514bccb42477baee29490fd638245ed51abd9cd3a8d4677`
+
 ## Revision 2 · local only
 
-[Source archive](indago.zip) · [Local kernel summary](kernel-summary.json) · [Exact computations](orbit-results.txt)
+[Source archive](indago-v2.zip) · [Local kernel summary](kernel-summary-v2.json) · [Exact computations](orbit-results.txt)
 
 Local Indago intake recognized the LaTeX paper, source problem, four Lean modules and three Python programs with no open questions or unplaced files. Lean and Mathlib 4.19.0 compiled all four modules. Indago’s Check.lean replayed **34 theorem declarations**, including generated declarations. No kernel errors, rejections or nonstandard axioms were reported.
 

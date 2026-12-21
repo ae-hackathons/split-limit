@@ -39,3 +39,24 @@ python3 complete.py proposal.json formula.json
 ```
 
 The program expands the proposed products, appends the 32 retained terms and creates the output file only after all 4096 integer coefficient identities hold. The third vector is in trace convention, so its entry indexed by (k,i) contributes to output (i,k). The program ships separately from the local Indago archive.
+
+## Revision 3
+
+The 15-product exclusion comes from Sections 10–11 and the [finite enumerations](README.md#reproduce-sections-10-and-11). We also ran three separate experiments with CaDiCaL. Each returned UNKNOWN.
+
+| Case | Variables | Clauses | Seconds | Seed | Conflicts |
+|---|---:|---:|---:|---:|---:|
+| fifteen | 64,162 | 221,958 | 420 | 15 | 5,127,262 |
+| residual | 68,577 | 237,203 | 420 | 16 | 5,147,951 |
+| filtered | 74,945 | 266,899 | 180 | 16 | 2,294,754 |
+
+The filtered case adds the consequence of Section 10 that at most one of the 16 factors vanishes on each net in each mode. The first, second and fourth sorted nonzero points form a basis. For each term the encoder checks the parity on these three points and forbids two terms being simultaneously invisible. NumPy is required for this option.
+
+```sh
+python3 search48.py --case fifteen r15.cnf
+cadical -t 420 --seed=15 r15.cnf
+python3 search48.py --case residual r16.cnf
+cadical -t 420 --seed=16 r16.cnf
+python3 search48.py --case filtered filtered.cnf
+cadical -t 180 --seed=16 filtered.cnf
+```

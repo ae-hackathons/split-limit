@@ -14,7 +14,7 @@ def standard(n):
         a[(n*i+j)*m*m+(n*j+k)*m+n*k+i]=1
     return a
 
-def emit(out,m,r,t):
+def emit(out,m,r,t,filtered=False):
     # Each coefficient occupies two consecutive DIMACS variables, low first.
     nv = 6*m*r
     nc = 0
@@ -56,6 +56,24 @@ def emit(out,m,r,t):
                 a,b=var(i,d,j)
                 clause(*earlier,-a,-b)
                 earlier.append(a)
+    if filtered:
+        # Every net must see at least 15 of the 16 terms (Section 10).
+        from nets import subs, weight, np
+        S=np.array(t).reshape(8,8,8)%2
+        for d in range(3):
+            for h in subs(weight(np.moveaxis(S,d,0))):
+                inactive=[]
+                for i in range(r):
+                    parity=[]
+                    for x in (h[0],h[1],h[3]):
+                        vals=[var(i,d,j)[0] for j in range(8) if x>>j&1]
+                        v=vals[0]
+                        for a in vals[1:]:v=gate(v,a,'xor')
+                        parity.append(v)
+                    u,v,w=parity
+                    off=gate(gate(-u,-v,'and'),-w,'and')
+                    for old in inactive:clause(-old,-off)
+                    inactive.append(off)
     for x,y in product(range(m),repeat=2):
         pairs=[times(var(i,0,x),var(i,1,y)) for i in range(r)]
         for z in range(m):
@@ -86,11 +104,11 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('file')
     p.add_argument('--check',action='store_true')
-    p.add_argument('--case',choices=['full','residual','two','tiny'],default='full')
+    p.add_argument('--case',choices=['full','residual','fifteen','filtered','two','tiny'],default='full')
     args=p.parse_args()
-    if args.case=='residual':
+    if args.case in ('residual','fifteen','filtered'):
         from orbit import small
-        m,r,t=8,16,small
+        m,r,t=8,(15 if args.case=='fifteen' else 16),small
     else:
         n,r={'full':(4,48),'two':(2,7),'tiny':(1,1)}[args.case]
         m,t=n*n,standard(n)
@@ -98,4 +116,4 @@ if __name__=='__main__':
         check(args.file,m,r,t)
     else:
         with open(args.file,'w') as out:
-            emit(out,m,r,t)
+            emit(out,m,r,t,args.case=='filtered')

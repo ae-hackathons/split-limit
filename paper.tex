@@ -11,7 +11,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \begin{document}
-{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad REVISION 2}
+{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad REVISION 3}
 \bigskip
 
 {\Huge Five products must change}\par
@@ -169,7 +169,7 @@ The tensor $S$ requires at least 15 simple tensors over $\F$, hence also over $\
 Suppose $S=\sum_{i=1}^r a_i\ot b_i\ot c_i$ modulo two with $r\le14$. In each subspace every nonzero $x$ activates at least eight summands, where active means $x^Ta_i=1$. Each summand is active on either zero or four vectors in that subspace. Thus
 $56\le4r\le56$. Every summand must be active somewhere in each subspace and every one of the 52 invertible slices has exactly eight active terms.
 \newpage
-\section{The last test and the unrestricted search}
+\section{The 14-product test and the unrestricted search}
 On any such slice, the eight active $b_i$ and eight active $c_i$ form two invertible column matrices $B,C$ with $M_x=BC^T$. Thus $C^T M_x^{-1}B=I$ and every active term satisfies
 \[
                      c_i^T M_x^{-1} b_i=1.
@@ -185,4 +185,46 @@ A refutation of this full instance would imply integer impossibility. A satisfyi
 The Lean kernel checks the partition, trace computations, change-of-basis upper bound, and divisibility certificate for the 32 leaves. It also checks the slice counting and kernel-vector implications, and arithmetic identities for the search gates. The coefficient identity, lattice computations, slice reconstruction and finite mask search are checked in \texttt{orbit.py}. Their mathematical interpretation and the completeness of the SAT encoding are argued on paper. No claim of priority or expert review is intended.
 
 \textbf{Source.} \href{https://fmm.univ-lille.fr/4x4x4.html}{University of Lille fast matrix multiplication catalogue}, rational variant of AlphaEvolve by Dumas, Pernet and Sedoglavic. We use its Maple tensor file in the given order, with each factor multiplied by eight. The source digest and reproduction instructions are in the repository.
+\newpage
+\section{Why fourteen active terms cannot extend}
+\begin{theorem}
+The binary rank of $S$ is at least 16. In any binary decomposition with 16 terms, each of the 16 three-spaces of invertible slices in each mode sees at least 15 terms. In particular the integer completion in Section 8 needs at least 16 products.
+\end{theorem}
+Here a three-space sees a term if its corresponding linear form restricts nontrivially. We first rule out exactly 14 visible terms in a decomposition of length at most 16. Fewer are impossible by Section 8. We call each of the 48 three-spaces a net. The program \texttt{nets.py} lists them by testing binary slice ranks in each mode.
+
+With 14 visible terms, each of the seven slices is tight (eight active terms). Group the visible terms by their seven possible nonzero restricted forms. Each form is active four times and two distinct forms are active together twice. Summing the weights on the four points of any one form gives $32=2\cdot14+2m$, where $m$ is its multiplicity. Thus every group is a pair.
+
+Write the contribution of a pair as $BC^T$ with two columns in each matrix. We may choose as columns of $B$ the two smallest nonzero masks in its column space, changing $C$ by the inverse transpose. This preserves the pair sum and both spaces. For each of the 10,795 binary two-spaces, enumerate all columns of $C$ satisfying $C^TM_x^{-1}B=I_2$ on the four active slices. For two pairs require the off-diagonal blocks in both orders to vanish on their two common slices. These are necessary by Section 9. Intersecting compatibility lists gives 2,276 choices of seven blocks per net.
+
+Let $W$ span all four outer products per block and let $L$ span the eight coordinate slices. Compute $g=\dim(W+L)-\dim W$. At most two extra products are available, so $g\le2$ is necessary. Refining a block to the span of the actual two terms can only increase this gap. For columns $a,b$ and $c,d$, abbreviate $ac^T$ to $ac$. Keep $ac+bd$ and one of $ac,ac+ad,bd+bc$. This exhausts the three unordered bases of the first two-space with their dual changes on the second.
+
+Prune whenever $g>2$. In each net 1,632 fully refined cases have gap two and none has smaller gap. For gap two the two extra products must represent independent classes in $(W+L)/W$. Enumerate all three nonzero cosets by adding all subset sums of the fourteen generators to each representative. None contains a rank-one matrix (all nonzero columns would coincide). Thus even two additional terms cannot suffice in this case.
+\newpage
+\section{Exhausting the 15-product case}
+Assume there are 15 terms. Section 10 forces every term to be visible on every net in its mode. In each mode only 89 of the 255 nonzero masks survive this test.
+
+Take the first net of Section 8. Its seven points have total weight 60. Each of its seven planes contains three nonzero points and has even weight, since a form contributes zero or two. Each point lies in three planes. If no plane were tight, the plane weights would sum to at least $7\cdot26>3\cdot60$. Hence for some $x,y$ all of $M_x,M_y,M_{x+y}$ have exactly eight active terms each.
+
+Group terms by the two activation bits at $x,y$. The groups $11,10,01$ each have size four, since any two sizes sum to eight. Three terms remain. For each group enumerate the allowed pairs $(b,c)$ with $c^TM_t^{-1}b=1$ at both relevant points $t$. Join two pairs when both cross evaluations vanish on both points. Enumerate every four-clique. Match group sums $P,Q,R$ by $Q=M_x+P$ and $R=M_y+P$. This lists every possible set of twelve visible products, ignoring their first factors outside the plane.
+
+Choose $z$ in the net outside the plane. Let $p,q,r$ count the selected terms in the respective groups active at $z$. Invertibility at $z,z+x,z+y,z+x+y$ requires
+\[
+ p+q+r\ge5,\quad p+q-r,\ p+r-q,\ q+r-p\le3.
+\]
+In particular each count lies between one and three. For every such selection subtract the selected outer products from $M_z$, leaving $V$. Its rank is at most three. For every coordinate vector $t$ some subset of the twelve products must likewise leave a remainder $U$ at $M_t$ with
+$\operatorname{rank}[V\ U]\le3$, since the same three missing left columns generate both. We allow independent choices for every $t$, weakening the test safely.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Planes & Twelve-term choices per plane & Rank test at $z$ passed & Extended\\
+\midrule
+4 & 997,234 & 163,002 & 0\\
+3 & 901,562 & 230,512 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Counts in column three include the subset choice. No plane survives. This proves Theorem 4 by finite computation. Reduction modulo two gives the integer bound.
+
+\textbf{Scope.} \texttt{Tight.lean} checks counting, basis, duality and rank lemmas. The enumerations in \texttt{nets.py}, \texttt{planes.py} and \texttt{extend.cpp} are outside Lean. A 16-product integer construction and the unrestricted problem remain open here.
 \end{document}
