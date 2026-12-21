@@ -2,7 +2,7 @@
 
 [Hosted Indago review](https://indago.ae.studio/submissions/5954b2cb-b4a0-4e30-9419-0d5cb27d5d37) · [Submitted ZIP](indago.zip) · [Local kernel summary](kernel-summary.json)
 
-Indago accepted the bundle for hosted review. The live report may require company sign-in. Acceptance of the upload is separate from a referee verdict.
+**Hosted status on 21 December 2026 — HOLD / needs work.** The upload, file hashes, Lean toolchain and Lean check succeeded. One of two claim extraction jobs completed. Indago reported that its Anthropic workspace quota stopped the second extraction and the prior-work search until 1 January 2027 UTC. No consolidated claims or referee verdict were produced. The hosted service did not rerun the Python search. The report may require company sign-in. This is an unreviewed research draft.
 
 Locally, [Indago 5411ece](https://github.com/ae-hackathons/indago/tree/5411ece1c63b38e4ed3aba070a323145e93eec06) found one paper, source problem, Lean project and Python verifier, with no open intake questions or unplaced files. The packaged Lean source compiled with Lean and Mathlib 4.19.0. Check.lean replayed 12 theorem declarations including generated declarations. No kernel errors, rejections or nonstandard axioms were reported.
 
