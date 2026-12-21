@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.97in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,hyperref}
+\definecolor{ink}{HTML}{733538}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink}
+\newtheorem{theorem}{Theorem}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ot}{\otimes}
+\newcommand{\V}{\mathcal V}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\begin{document}
+{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad RESEARCH NOTE}
+\bigskip
+
+{\Huge Five products must change}\par
+{\large A local obstruction to lifting AlphaTensor's binary $4\times4$ scheme}\par
+Tiago de Gaspari \quad $\cdot$ \quad AI-assisted preprint \quad $\cdot$ \quad December 2026
+
+\section{How much of the binary shortcut can survive?}
+Ordinary $4\times4$ matrix multiplication takes 64 scalar products. Recursive Strassen takes 49. AlphaTensor \cite{at} uses only 47 over $\F$, where two copies cancel. Can a 48-product formula work with integer coefficients, hence over every ring? We investigate how close such a formula could be to the binary one.
+
+Write $V=\F^{16}$. Each product means a full rank-one tensor $a\ot b\ot c$, including its output weights. We use the 47 terms $S_i$ in the public AlphaTensor file specified in Section 5. A shared term means exact equality modulo two, allowing reordering. We do not count an input multiplication whose output vector changes as shared.
+
+\begin{theorem}
+No expression for the $4\times4$ matrix multiplication tensor over $\Z/4\Z$ as a sum of 48 simple tensors reduces modulo two to a list containing 43 distinct terms from $S$. Zero terms are allowed. Consequently any integer formula using at most 48 products retains at most 42 of these 47 terms modulo two.
+\end{theorem}
+
+\textbf{Scope.} This computer-assisted result leaves the unrestricted 48-product question open. The conclusion follows for integers by reduction and padding with zeros. A previous preprint \cite{prior} addresses all 47 terms plus one term vanishing modulo two. We independently recompute that case. Our additional question allows four terms to be removed and replaced by five arbitrary terms. Tomar \cite{local} studies a different direction, reducing the binary product count to 46.
+
+\textbf{Road map.} Fix any 43 matches. The remaining five binary tensors must sum to the four missing ones. One mode of the four has independent factors. This forces any four-term representation to be unique. A fifth term either vanishes, splits an existing term, or permits a change inside three small vector spaces. Only 54 of the 178,365 choices survive the first test for this last case. A small enumeration handles them.
+\newpage
+\section{The obstruction modulo four}
+Use coordinates for $\operatorname{tr}(ABC)$, so the target $T$ has ones at $(4i+j,4j+k,4k+i)$ for $0\le i,j,k<4$ and zeros elsewhere. Write $P_i=a_i\ot b_i\ot c_i$ for the integer product of the zero-one representatives of $S_i$. The verifier checks binary equality and computes
+\[
+ e=\left(\sum_i P_i-T\right)/2\bmod 2,\qquad
+ D=\sum_i (V\ot b_i\ot c_i+a_i\ot V\ot c_i+a_i\ot b_i\ot V).
+\]
+Vectors in subspace expressions stand for their linear spans. Replacing integer factors by $a+2x,b+2y,c+2z$ changes a product modulo four by
+\[
+ 2(x\ot b\ot c+a\ot y\ot c+a\ot b\ot z).
+\]
+Thus an unchanged binary scheme can lift only if $e\in D$. The computed dimension is 2117 and $e\notin D$. When products change we safely keep all of $D$ in our tests, including directions from deleted terms.
+
+A failed membership test has a dual interpretation. A linear functional on the binary tensor space can vanish on the test space and take value one on the residual. Lift its coefficients to integers to get a trilinear probe. Its value distinguishes the two sums modulo four since every allowed correction changes the value by a multiple of four.
+
+\textbf{One zero term.} If the 47 nonzero terms remain, an extra binary zero has at least one even factor. After division by two its contribution is a simple tensor, possibly zero. For each nonzero $x\in V$ the verifier checks
+\[
+                        e\notin D+x\ot V\ot V.
+\]
+This also handles a zero correction. Gray code visits all 65,535 nonzero $x$ and updates the 256 generators in the quotient by $D$ by adding one block of rows at a time.
+
+\textbf{One split.} Suppose a term $(a,b,c)$ is replaced modulo two by $(u,b,c)$ and $(a+u,b,c)$. For integer representatives take $u$ and $a-u$ so their products sum exactly to the old product. All new first-order directions belong to
+\[
+ H_i=V\ot V\ot c_i + V\ot b_i\ot V + a_i\ot V\ot V.
+\]
+Permuting the split mode gives the same inclusion. The verifier checks $e\notin D+H_i$ for each of the 47 indices. This rules out every split simultaneously over all choices of $u$.
+\newpage
+\section{Why the cases suffice}
+Let $I$ be the four omitted indices. In at least one mode their factors are independent. Also, in each pair of modes, the 47 corresponding rank-one matrices are independent, and no sum of two, three or four distinct ones has matrix rank one. These finite facts are checked in \texttt{geometry}. The four-set counts by sorted dimensions are
+\[
+ (4,4,4):175815,\qquad(3,4,4):2511,\qquad(3,3,4):39 .
+\]
+Reorder modes for the argument so the first is independent. Contract the four-term sum against all first-mode linear functionals. Its image is exactly the four-dimensional space
+$W=\langle b_i\ot c_i:i\in I\rangle$.
+Its only nonzero rank-one matrices are the four displayed generators. Any four-term representation must therefore use these four matrices, and their independence forces the corresponding first factors. Fewer terms are impossible. Hence a zero among the five replacements gives exactly the zero case of Section 2.
+
+\textbf{An outside factor forces a split.}
+Suppose all five are nonzero and some factor lies outside the span of the four old factors in its mode. Apply a linear projection in that mode fixing the old span and killing this factor. Such a projection exists by extending a basis. The other four projected terms give the unique representation above. In particular their complementary pairs are the original four pairs in the two untouched modes. This works even if the projected mode was dependent.
+
+Now contract in the projected mode with a functional vanishing on the old span and taking value one on the outside factor. Its complementary pair is a subset sum of the other four pairs. As it has rank one, it must equal a single one of them. Comparing coefficients of the four independent pairs in the original equation shows that precisely this product was split.
+
+\textbf{All factors inside.}
+Put $U_d$ equal to the span of the old four factors in mode $d=1,2,3$. If all new factors are inside these spaces, a necessary condition is
+\[
+        e\in D+V\ot U_2\ot U_3+U_1\ot V\ot U_3+U_1\ot U_2\ot V .
+\]
+Indeed choose a binary basis in each span, lift it to integer vectors and represent all old and new factors by integer combinations of those vectors. Changing representatives costs only the directions above. The coefficient arrays in the three bases agree modulo two by independence of their tensor products. Their integer difference divided by two thus contributes only to $U_1\ot U_2\ot U_3$ modulo two. This accounts for carries when several binary entries add to zero.
+\newpage
+\section{Resolving the 54 remaining choices}
+The test in Section 3 rejects 178,311 four-sets. For each survivor choose the first independent mode in the original ordering and move it to the front by a cyclic permutation. Let $W'$ be the span of the five new complementary pairs. Contraction gives $W\subseteq W'$.
+
+If $\dim W'=4$, the five nonzero pairs are the four generators with one repeated. Coefficient comparison gives a split. Otherwise the five are a basis and $W'/W$ has dimension one. All pairs outside $W$ must therefore lie in the same nonzero coset of $W$.
+
+List the at most $15^2$ matrices $y\ot z$ with $0\ne y\in U_2$, $0\ne z\in U_3$. Group them by coset using the smallest packed integer among the 16 translates by $W$. For each nonzero group, adjoin the original four and try every unordered five-element basis from that pool. Bases containing all four old matrices force the fifth coefficient to be zero and can be skipped. Express the old matrices in each basis. Their coordinates determine the five first factors uniquely by linearity. Discard any zero first factor.
+
+Each survivor four-set gives 92 bases with nonzero first factors. For each of the 4,968 cases recompute the half-error by adding half the signed integer change of products, checking evenness entry by entry. Enlarge $D$ by the tangent directions of all five new products. In every case the updated error is outside this space, which finishes the proof.
+
+\section{Reproduction and limits}
+Run \texttt{python3 verify.py} with Python 3.10 or later and assertions enabled. It uses no external packages. The packed triples come from \href{https://github.com/google-deepmind/alphatensor/tree/1949163da3bef7e3eb268a3ac015fd1c2dbfc767/algorithms}{AlphaTensor's binary archive}, key \texttt{4,4,4}, column order unchanged, row zero in the low bit. The target identity is checked directly. Run \texttt{lake build} with Lean and Mathlib 4.19.0. \texttt{Barrier.lean} verifies probe arithmetic, summation, and projection and contraction identities. The classification, finite search, linear algebra interpretation and theorem as a whole rely on the paper and Python. This draft has no expert sign-off.
+\begin{thebibliography}{3}\small
+\bibitem{at} A. Fawzi et al. \href{https://doi.org/10.1038/s41586-022-05172-4}{Discovering faster matrix multiplication algorithms with reinforcement learning}. Nature, 2022.
+\bibitem{prior} bay, operator. \href{https://proofxiv.org/papers/e30bb664-4af4-4072-98ca-7b84c02e631a}{Mod-4 obstructions for completing the rank-47 binary algorithms for $4\times4$ matrix multiplication}. ProofXiv preprint, 2026.
+\bibitem{local} T. S. Tomar. \href{https://hexagonmath.org/pdf/2611.00375v2}{Local optimality of rank-47 schemes for $4\times4$ matrix multiplication over $\F$}. Preprint, 2026.
+\end{thebibliography}
+\end{document}

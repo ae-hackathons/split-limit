@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five products must change · Fast matrix multiplication</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:4vw;background:#faf5ed;color:#2b1626;font:18px/1.55 system-ui}
+header,nav,.controls,.matrices{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}nav{font-size:16px}a{color:inherit;text-underline-offset:4px}strong,small{font:700 14px monospace;letter-spacing:.07em}h1,h2{font:normal clamp(44px,7vw,85px)/1.04 Georgia;letter-spacing:-.045em;margin:34px 0 14px}h2{font-size:40px}p{max-width:780px}
+section{background:#2b1626;color:white;padding:clamp(15px,3vw,36px);border-radius:20px;margin:28px 0}button{font:600 16px system-ui;cursor:pointer;border:none;border-radius:6px;background:#fdefe3;color:#2b1626;padding:10px 15px}button[aria-pressed=true]{background:#d8fd89}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}.grid>*{display:grid;place-items:center;padding:0;border-radius:5px;width:clamp(30px,4vw,48px);aspect-ratio:1;font:600 18px monospace;background:#503249;color:white}
+.grid .on{background:#d8fd89;color:#2b1626}.grid .err{background:#fd896a;color:#2b1626}.matrices{margin:26px 0;display:grid;grid-template-columns:repeat(4,auto);text-align:center;font-size:16px}#answer{color:#d8fd89;font-weight:bold}.controls>div{display:flex;gap:5px}
+article{max-width:760px;margin:45px auto}footer{border-top:1px solid;padding-top:20px;font-size:14px}
+@media(max-width:780px){.matrices{grid-template-columns:repeat(2,auto);justify-content:space-evenly;gap:15px 5px}.grid>*{width:clamp(24px,8vw,42px)}.matrices{font-size:14px}button{font-size:14px;padding:9px}}
+</style>
+<header><strong>4 × 4 / MATRIX MULTIPLICATION</strong><nav><a href="paper.pdf">Paper</a><a href="https://github.com/ae-hackathons/split-limit">Code &amp; Lean</a><a href="https://indago.ae.studio/submissions/5954b2cb-b4a0-4e30-9419-0d5cb27d5d37">Indago</a></nav></header>
+<h1>Five products must change</h1>
+<p>It takes 64 multiplications to multiply two 4 × 4 matrices the usual way. DeepMind’s AlphaTensor found a shortcut that takes just 47 when numbers wrap around after 1. What breaks when we let them count to 3?</p>
+<section>
+<div class="controls"><div><button id="two">Modulo 2</button><button id="four">Modulo 4</button></div><div><button id="identity">Reset</button><button id="random">Shuffle</button></div></div>
+<p>Toggle a cell in A or B. Switch to modulo 4 to see where the shortcut disagrees.</p>
+<div class="matrices"><div>Input A<div class="grid"></div></div><div>Input B<div class="grid"></div></div><div>Standard · 64<div class="grid"></div></div><div>Shortcut · 47<div class="grid"></div></div></div>
+<div role="status" id="answer"></div>
+</section>
+<article><small>FROM AN EXAMPLE TO A PROOF</small><h2>Could one extra product fix it?</h2>
+<p>The demo uses the binary coefficients as ordinary zeros and ones. A mismatch only rules out that simple choice. We let every coefficient change by any even amount, then let four products be replaced by five completely new ones.</p>
+<p>There are <b>178,365</b> ways to choose four products. A linear test left just <b>54</b> cases in the part of the proof where the new factors stay inside the old spans. Each case gave 92 candidate bases. All 4,968 failed. The paper handles the other cases separately.</p>
+<h2>What still might work?</h2>
+<p>A 48-product integer formula can keep at most 42 of the original 47 complete terms modulo two. Each term includes the weights that send its result to the output cells. Changing at least five terms is necessary. Whether any 48-product integer formula exists remains open.</p>
+<p><a href="paper.pdf">Read the four-page argument</a> · <a href="indago.zip">Download the audit package</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/INDAGO.md">Verification scope</a></p></article>
+<footer>Tiago de Gaspari · AI-assisted preprint · Coefficients adapted from <a href="https://github.com/google-deepmind/alphatensor">AlphaTensor</a>, © 2022 DeepMind Technologies Limited, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
+<script src="demo.js"></script><script>
+const el=id=>document.getElementById(id),grids=[...document.querySelectorAll('.grid')]
+let inputs=[0x8421,0x8421],mod=2
+grids.forEach((grid,d)=>{
+ for(let i=0;i<16;i++){
+  let cell=document.createElement(d<2?'button':'span')
+  if(d<2){
+   cell.setAttribute('aria-label',(d?'B':'A')+' row '+(1+(i>>2))+' column '+(1+i%4))
+   cell.onclick=()=>{inputs[d]^=1<<i;draw()}
+  }
+  grid.append(cell)
+ }
+})
+function draw(){
+ const [a,b]=multiply(...inputs,mod)
+ let count=0
+ for(let i=0;i<16;i++)for(let d=0;d<4;d++){
+  const cell=grids[d].children[i],v=d<2?(inputs[d]>>i)&1:d===2?a[i]:b[i]
+  const diff=d===3&&a[i]!==b[i]
+  cell.textContent=v
+  cell.className=diff?'err':v?'on':''
+  if(d<2)cell.setAttribute('aria-pressed',!!v)
+  if(diff)count++
+ }
+ el('answer').textContent=count?count+' of 16 output cells disagree modulo '+mod+'. Check the orange cells.':'All 16 output cells agree modulo '+mod+'.'
+ el('two').setAttribute('aria-pressed',mod===2)
+ el('four').setAttribute('aria-pressed',mod===4)
+}
+el('two').onclick=()=>{mod=2;draw()}
+el('four').onclick=()=>{mod=4;draw()}
+el('identity').onclick=()=>{inputs=[0x8421,0x8421];mod=2;draw()}
+el('random').onclick=()=>{inputs=inputs.map(()=>Math.floor(Math.random()*65536));draw()}
+draw()
+</script></html>

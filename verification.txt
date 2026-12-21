@@ -1,0 +1,7 @@
+Binary scheme OK. Tangent rank 2117
+Pair spaces OK. Mode profiles Counter({(4, 4, 4): 175815, (3, 4, 4): 2511, (3, 3, 4): 39})
+All 47 split spaces excluded
+All 65535 nonzero first factors excluded
+178365 four-sets checked, 54 need refinement
+Exact refinement passed. Number of bases per exception Counter({92: 54})
+No lift with 43 shared products
