@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Five products must change · Fast matrix multiplication</title>
+<title>The 48-product problem · Fast matrix multiplication</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:4vw;background:#faf5ed;color:#2b1626;font:18px/1.55 system-ui}
 header,nav,.controls,.matrices{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}nav{font-size:16px}a{color:inherit;text-underline-offset:4px}strong,small{font:700 14px monospace;letter-spacing:.07em}h1,h2{font:normal clamp(44px,7vw,85px)/1.04 Georgia;letter-spacing:-.045em;margin:34px 0 14px}h2{font-size:40px}p{max-width:780px}
@@ -9,9 +9,36 @@ section{background:#2b1626;color:white;padding:clamp(15px,3vw,36px);border-radiu
 .grid .on{background:#d8fd89;color:#2b1626}.grid .err{background:#fd896a;color:#2b1626}.matrices{margin:26px 0;display:grid;grid-template-columns:repeat(4,auto);text-align:center;font-size:16px}#answer{color:#d8fd89;font-weight:bold}.controls>div{display:flex;gap:5px}
 article{max-width:760px;margin:45px auto}footer{border-top:1px solid;padding-top:20px;font-size:14px}
 @media(max-width:780px){.matrices{grid-template-columns:repeat(2,auto);justify-content:space-evenly;gap:15px 5px}.grid>*{width:clamp(24px,8vw,42px)}.matrices{font-size:14px}button{font-size:14px;padding:9px}}
+
+#groups{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}
+.star{display:flex;gap:4px;justify-content:center;padding:10px 3px;border-radius:10px;background:#452b40}
+.star button{background:#674d63;color:white;padding:7px 0;flex:0 1 44px;font:600 16px monospace}
+.star button[aria-pressed=true]{background:#d8fd89;color:#2b1626}
+.star button.bad{background:#fd896a;color:#2b1626}
+#score{color:#d8fd89;font:600 22px system-ui}
+@media(max-width:850px){#groups{grid-template-columns:repeat(2,1fr);gap:7px}.star button{font-size:14px}}
 </style>
-<header><strong>4 × 4 / MATRIX MULTIPLICATION</strong><nav><a href="paper.pdf">Paper</a><a href="https://github.com/ae-hackathons/split-limit">Code &amp; Lean</a><a href="https://indago.ae.studio/submissions/5954b2cb-b4a0-4e30-9419-0d5cb27d5d37">Indago</a></nav></header>
-<h1>Five products must change</h1>
+<header><strong>4 × 4 / MATRIX MULTIPLICATION</strong><nav><a href="paper.pdf">Paper</a><a href="https://github.com/ae-hackathons/split-limit">Code &amp; Lean</a><a href="https://indago.ae.studio/submissions/5954b2cb-b4a0-4e30-9419-0d5cb27d5d37">Indago · v1</a></nav></header>
+<h1>The 48-product problem</h1>
+<p>We know how to multiply two 4 × 4 matrices with 49 products over every ring. Can we do it in 48? The question is still open. Our draft studies two ways to get there.</p>
+<small>01 / START WITH FRACTIONS</small>
+<h2>How many terms can you keep?</h2>
+<p>A <a href="https://fmm.univ-lille.fr/4x4x4.html">published 48-product formula</a> works with fractions. We tried changing coordinates to make its terms integral. The 48 numbers below identify its terms, grouped by conflicts that survive any such change.</p>
+<section>
+<div class="controls"><output id="score" aria-live="polite"></output><div><button id="all">Keep all</button><button id="best">Show maximum</button></div></div>
+<div id="groups"></div>
+<p id="hint" aria-live="polite"></p>
+<small>GREEN · KEPT &nbsp; / &nbsp; ORANGE · CONFLICT &nbsp; / &nbsp; GREY · REMOVED</small>
+</section>
+<article><h2>Exactly 32 can survive.</h2>
+<p>The middle term of each group conflicts with both neighbors. If we keep either conflicting pair, an expression that must be an integer equals ½. At most two terms per group can survive. We found a single change of basis that makes all 32 outer terms integral together.</p>
+<p>These groups show just the conflicts needed for the proof. A selection with no displayed conflicts might still be impossible.</p>
+<h2>What would finish this route?</h2>
+<p>Replace the missing 16 products. We compressed the remainder to an <a href="residual.json">8 × 8 × 8 tensor</a>. We ruled out 14 or fewer products for it. Finding 15 or 16 over the integers would solve the construction problem.</p>
+<p><a href="paper.pdf#page=5">New proof, pages 5–8</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/orbit.py">Check the computation</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/SEARCH.md">Search &amp; completion checker</a></p>
+</article>
+<small>02 / START WITH BINARY ARITHMETIC</small>
+<h2>Five products must change.</h2>
 <p>It takes 64 multiplications to multiply two 4 × 4 matrices the usual way. DeepMind’s AlphaTensor found a shortcut that takes just 47 when numbers wrap around after 1. What breaks when we let them count to 3?</p>
 <section>
 <div class="controls"><div><button id="two">Modulo 2</button><button id="four">Modulo 4</button></div><div><button id="identity">Reset</button><button id="random">Shuffle</button></div></div>
@@ -19,12 +46,12 @@ article{max-width:760px;margin:45px auto}footer{border-top:1px solid;padding-top
 <div class="matrices"><div>Input A<div class="grid"></div></div><div>Input B<div class="grid"></div></div><div>Standard · 64<div class="grid"></div></div><div>Shortcut · 47<div class="grid"></div></div></div>
 <div role="status" id="answer"></div>
 </section>
-<article><p><b>Unreviewed draft.</b> Hosted Indago passed the Lean check. Its paper review is on hold because of a provider quota. <a href="https://github.com/ae-hackathons/split-limit/blob/main/INDAGO.md">Audit details</a></p><small>FROM AN EXAMPLE TO A PROOF</small><h2>Could one extra product fix it?</h2>
+<article><p><b>Unreviewed draft.</b> The hosted Indago report covers the original paper only. It passed the Lean check, then a quota stopped the review. Revision 2 has local checks. <a href="https://github.com/ae-hackathons/split-limit/blob/main/INDAGO.md">Audit details</a></p><small>FROM AN EXAMPLE TO A PROOF</small><h2>Could one extra product fix it?</h2>
 <p>The demo uses the binary coefficients as ordinary zeros and ones. A mismatch only rules out that simple choice. We let every coefficient change by any even amount, then let four products be replaced by five completely new ones.</p>
 <p>There are <b>178,365</b> ways to choose four products. A linear test left just <b>54</b> cases in the part of the proof where the new factors stay inside the old spans. Each case gave 92 candidate bases. All 4,968 failed. The paper handles the other cases separately.</p>
 <h2>What still might work?</h2>
 <p>A 48-product integer formula can keep at most 42 of the original 47 complete terms modulo two. Each term includes the weights that send its result to the output cells. Changing at least five terms is necessary. Whether any 48-product integer formula exists remains open.</p>
-<p><a href="paper.pdf">Read the four-page argument</a> · <a href="indago.zip">Download the audit package</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/INDAGO.md">Verification scope</a></p></article>
+<p><a href="paper.pdf">Read the eight-page argument</a> · <a href="indago.zip">Download the audit package</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/INDAGO.md">Verification scope</a></p></article>
 <footer>Tiago de Gaspari · AI-assisted preprint · Coefficients adapted from <a href="https://github.com/google-deepmind/alphatensor">AlphaTensor</a>, © 2022 DeepMind Technologies Limited, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
 <script src="demo.js"></script><script>
 const el=id=>document.getElementById(id),grids=[...document.querySelectorAll('.grid')]
@@ -59,4 +86,36 @@ el('four').onclick=()=>{mod=4;draw()}
 el('identity').onclick=()=>{inputs=[0x8421,0x8421];mod=2;draw()}
 el('random').onclick=()=>{inputs=inputs.map(()=>Math.floor(Math.random()*65536));draw()}
 draw()
+const triples=[[3, 12, 6], [8, 7, 36], [11, 45, 29], [14, 26, 4], [16, 19, 9], [18, 30, 20], [21, 23, 46], [24, 40, 22], [27, 15, 5], [31, 32, 25], [33, 38, 17], [34, 10, 2], [37, 1, 41], [39, 42, 35], [43, 13, 44], [47, 28, 0]]
+const keep=new Set()
+function show(){
+ let bad=0
+ for(const [i,j,k] of triples){
+  const clash=keep.has(i)&&(keep.has(j)||keep.has(k))
+  for(const n of [j,i,k]){
+   const b=el('term'+n)
+   b.setAttribute('aria-pressed',keep.has(n))
+   b.classList.toggle('bad',clash&&keep.has(n))
+  }
+  if(clash)bad+=Number(keep.has(j))+Number(keep.has(k))
+ }
+ el('score').textContent=keep.size+' kept · '+bad+(bad===1?' conflict':' conflicts')
+ el('hint').textContent=bad?'Toggle a number. The middle term conflicts with each neighbor. How many can you keep without a conflict?':keep.size===32?'Maximum reached. All 32 outer terms can become integral at once.':'No displayed conflicts. Can you keep more terms?'
+}
+for(const [i,j,k] of triples){
+ const g=document.createElement('div')
+ g.className='star'
+ for(const n of [j,i,k]){
+  const b=document.createElement('button')
+  b.textContent=n
+  b.id='term'+n
+  b.setAttribute('aria-label','Term '+n+(n===i?' center':' outer'))
+  b.onclick=()=>{if(keep.has(n))keep.delete(n);else keep.add(n);show()}
+  g.append(b)
+ }
+ el('groups').append(g)
+}
+el('all').onclick=()=>{triples.flat().forEach(n=>keep.add(n));show()}
+el('best').onclick=()=>{keep.clear();for(const [i,j,k] of triples){keep.add(j);keep.add(k)}show()}
+el('all').click()
 </script></html>

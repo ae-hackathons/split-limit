@@ -5,17 +5,17 @@
 \begin{document}
 \begin{tikzpicture}
 \fill[ink] (0,0) rectangle (16,9);
-\node[anchor=west,lime,font=\sffamily\bfseries\large] at (.7,8) {ALPHATENSOR \quad / \quad MATRIX MULTIPLICATION};
-\node[anchor=west,white,scale=3.08] at (.59,6.45) {Five products must change};
-\node[anchor=west,white,font=\sffamily\large] at (.7,5.22) {Can a binary shortcut work over the integers?};
-\foreach \i in {0,...,46}{
+\node[anchor=west,lime,font=\sffamily\bfseries\large] at (.7,8) {FAST ALGORITHMS \quad / \quad MATRIX MULTIPLICATION};
+\node[anchor=west,white,scale=3.08] at (.59,6.45) {The 48-product problem};
+\node[anchor=west,white,font=\sffamily\large] at (.7,5.22) {Can a change of basis remove the fractions?};
+\foreach \i in {0,...,47}{
 \pgfmathtruncatemacro{\xx}{mod(\i,12)}
 \pgfmathtruncatemacro{\yy}{int(\i/12)}
-\ifnum\i<42 \def\col{lime}\else\def\col{rose}\fi
+\ifnum\i<32 \def\col{lime}\else\def\col{rose}\fi
 \fill[\col,rounded corners=2pt] (1+0.78*\xx,3.7-.78*\yy) rectangle ++(.58,.58);
 }
-\node[anchor=west,lime,font=\sffamily\Large] at (10.8,3.52) {At most 42};
-\node[anchor=west,white,font=\sffamily\large] at (10.8,2.58) {of 47 terms};
+\node[anchor=west,lime,font=\sffamily\Large] at (10.8,3.52) {Exactly 32};
+\node[anchor=west,white,font=\sffamily\large] at (10.8,2.58) {of 48 terms};
 \node[anchor=west,white,font=\sffamily\large] at (10.8,1.76) {can survive.};
 \end{tikzpicture}
 \end{document}

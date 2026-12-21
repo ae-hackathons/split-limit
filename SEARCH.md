@@ -1,0 +1,39 @@
+# Direct search for a 48-product algorithm
+
+A universal integer algorithm would survive reduction modulo four. The unrestricted search allows arbitrary coefficients modulo four for every factor in all 48 products. It requires no overlap with the rational or binary reference schemes. See [Section 9](paper.pdf#page=8) for the two symmetry conventions and [search48.py](search48.py) for the encoder.
+
+| Instance | Variables | Clauses | CaDiCaL 2.1.2 at 75 seconds |
+|---|---:|---:|---|
+| 1×1, one product | 14 | 30 | SAT |
+| 2×2, seven products | 3,986 | 13,398 | SAT |
+| 8×8×8 residual, 16 products | 68,577 | 237,203 | UNKNOWN |
+| 4×4, 48 products | 1,611,697 | 5,618,931 | UNKNOWN |
+
+The 2×2 control passed coefficient checks modulo four. Its signed representatives did not work over the integers. This illustrates why a satisfying assignment alone would not resolve the question. UNKNOWN is inconclusive.
+
+## Reproduce
+
+Run these in the repository with Python 3.10+ and CaDiCaL installed. The time-limited outcomes may vary with machine speed.
+
+```sh
+python3 search48.py --case two two.cnf
+cadical -t 75 two.cnf > two.out
+python3 search48.py --case two --check two.out
+python3 search48.py --case residual smaller.cnf
+cadical -t 75 smaller.cnf > smaller.out
+python3 search48.py full.cnf
+cadical -t 75 full.cnf > full.out
+```
+
+The full instance uses about 121 MiB on disk. For a model, run the same Python command with --check and the solver output path instead of the input path. The checker recomputes every tensor entry with integers.
+
+## Testing an integer completion
+
+[residual.json](residual.json) contains 512 integer entries and three 16×8 reconstruction maps. Supply up to 16 triples of length-eight integer vectors as JSON to [complete.py](complete.py).
+
+```sh
+python3 complete.py --test
+python3 complete.py proposal.json formula.json
+```
+
+The program expands the proposed products, appends the 32 retained terms and creates the output file only after all 4096 integer coefficient identities hold. The third vector is in trace convention, so its entry indexed by (k,i) contributes to output (i,k). The program ships separately from the local Indago archive.

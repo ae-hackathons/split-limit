@@ -11,11 +11,11 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \begin{document}
-{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad RESEARCH NOTE}
+{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad REVISION 2}
 \bigskip
 
 {\Huge Five products must change}\par
-{\large A local obstruction to lifting AlphaTensor's binary $4\times4$ scheme}\par
+{\large Two routes to 48 products for $4\times4$ matrix multiplication}\par
 Tiago de Gaspari \quad $\cdot$ \quad AI-assisted preprint \quad $\cdot$ \quad December 2026
 
 \section{How much of the binary shortcut can survive?}
@@ -30,6 +30,8 @@ No expression for the $4\times4$ matrix multiplication tensor over $\Z/4\Z$ as a
 \textbf{Scope.} This computer-assisted result leaves the unrestricted 48-product question open. The conclusion follows for integers by reduction and padding with zeros. A previous preprint \cite{prior} addresses all 47 terms plus one term vanishing modulo two. We independently recompute that case. Our additional question allows four terms to be removed and replaced by five arbitrary terms. Tomar \cite{local} studies a different direction, reducing the binary product count to 46.
 
 \textbf{Road map.} Fix any 43 matches. The remaining five binary tensors must sum to the four missing ones. One mode of the four has independent factors. This forces any four-term representation to be unique. A fifth term either vanishes, splits an existing term, or permits a change inside three small vector spaces. Only 54 of the 178,365 choices survive the first test for this last case. A small enumeration handles them.
+
+\textbf{New in revision 2.} Sections 6--9 treat a rational 48-product scheme. At most 32 terms can become integral by basis changes, and this is attainable. We reduce completion at that limit to one explicit eight-dimensional tensor.
 \newpage
 \section{The obstruction modulo four}
 Use coordinates for $\operatorname{tr}(ABC)$, so the target $T$ has ones at $(4i+j,4j+k,4k+i)$ for $0\le i,j,k<4$ and zeros elsewhere. Write $P_i=a_i\ot b_i\ot c_i$ for the integer product of the zero-one representatives of $S_i$. The verifier checks binary equality and computes
@@ -89,9 +91,98 @@ Each survivor four-set gives 92 bases with nonzero first factors. For each of th
 
 \section{Reproduction and limits}
 Run \texttt{python3 verify.py} with Python 3.10 or later and assertions enabled. It uses no external packages. The packed triples come from \href{https://github.com/google-deepmind/alphatensor/tree/1949163da3bef7e3eb268a3ac015fd1c2dbfc767/algorithms}{AlphaTensor's binary archive}, key \texttt{4,4,4}, column order unchanged, row zero in the low bit. The target identity is checked directly. Run \texttt{lake build} with Lean and Mathlib 4.19.0. \texttt{Barrier.lean} verifies probe arithmetic, summation, and projection and contraction identities. The classification, finite search, linear algebra interpretation and theorem as a whole rely on the paper and Python. This draft has no expert sign-off.
-\begin{thebibliography}{3}\small
+\begin{thebibliography}{4}\small
 \bibitem{at} A. Fawzi et al. \href{https://doi.org/10.1038/s41586-022-05172-4}{Discovering faster matrix multiplication algorithms with reinforcement learning}. Nature, 2022.
 \bibitem{prior} bay, operator. \href{https://proofxiv.org/papers/e30bb664-4af4-4072-98ca-7b84c02e631a}{Mod-4 obstructions for completing the rank-47 binary algorithms for $4\times4$ matrix multiplication}. ProofXiv preprint, 2026.
 \bibitem{local} T. S. Tomar. \href{https://hexagonmath.org/pdf/2611.00375v2}{Local optimality of rank-47 schemes for $4\times4$ matrix multiplication over $\F$}. Preprint, 2026.
+\bibitem{lille} J.-G. Dumas, C. Pernet and A. Sedoglavic. \href{https://fmm.univ-lille.fr/4x4x4.html}{Rational 48-term scheme}. Lille catalogue.
 \end{thebibliography}
+
+\newpage
+\section{Starting from 48 products over the rationals}
+A different route starts with the rational 48-term scheme in the Lille catalogue \cite{lille}. Can a clever choice of coordinates remove its denominators? Here is an exact limit on this strategy, including how much of the scheme can be salvaged if the rest is redesigned.
+
+Use the tensor with entries specified on page 2. Identify each factor with a $4\times4$ coefficient matrix in row-major order. Apply a common triple of rational changes of basis to all terms:
+\[
+ (A,B,C)\longmapsto (XAY^{-1},YBZ^{-1},ZCX^{-1}).
+\]
+This preserves $T$ by contraction of adjacent inverse matrices. We allow arbitrary nonzero rational rescalings of each term's factors whose product is one. Call a term retained if after these operations its three matrices are integral and used together in the new scheme.
+
+\begin{theorem}
+At most 32 of the catalogue's 48 terms can be made integral simultaneously. This number is attained, with a unique set of 32 indices. Any 48-product integer formula therefore needs at least 16 replacements along this route. Existence of a formula retaining 32 is equivalent to integer tensor rank at most 16 for the explicit $8\times8\times8$ tensor in Section 8.
+\end{theorem}
+
+For each term write $P_i=A_i B_i C_i$ and $Q_i=B_i C_i A_i$. Rescaling cancels out. The basis change conjugates all $P_i$ by $X$ and all $Q_i$ by $Y$. If two terms become integral, both $\operatorname{tr}(P_iP_j)$ and $\operatorname{tr}(Q_iQ_j)$ must be integers. A half in either position rules out the pair.
+
+\textbf{A certificate of 32 conflicts.} The following triples partition the indices, numbered from zero in the catalogue. In each triple the first index conflicts with each of the other two, with a trace of exactly $1/2$.
+\[
+\begin{array}{rrrr}
+(3,12,6)&(8,7,36)&(11,45,29)&(14,26,4)\\
+(16,19,9)&(18,30,20)&(21,23,46)&(24,40,22)\\
+(27,15,5)&(31,32,25)&(33,38,17)&(34,10,2)\\
+(37,1,41)&(39,42,35)&(43,13,44)&(47,28,0)
+\end{array}
+\]
+Consequently the number retained plus the number of retained first indices is at most 32. Equality in the ordinary bound of 32 requires keeping both leaves of every triple. Denote the leaf set by $J$. The actual coefficient list in \texttt{Orbit.lean} scales every factor by eight. This makes each conflicting trace $8^6/2=131072$ and enables direct integer verification.
+\newpage
+\section{Attaining the bound and fixing the lattice}
+Set $X=L_0^{-1},Y=L_1^{-1},Z=L_2^{-1}$ with
+\[
+L_0=\begin{pmatrix}2&0&0&1\\0&2&0&1\\0&0&2&1\\0&0&0&1\end{pmatrix},
+\quad
+L_1=\begin{pmatrix}2&1&1&1\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{pmatrix},
+\quad L_2=I_4.
+\]
+For a stored factor $F$ in position $d=0,1,2$, form the integer matrix
+$N_d=(2L_d^{-1})F L_{d+1}$, using indices modulo three. The actual transformed factor is $N_d/16$. For all 32 leaves the three entrywise gcds of $N_0,N_1,N_2$ are either $(16,16,16)$ or $(32,16,8)$. Divide each matrix by its gcd. In both cases the product of the divisors is $16^3$, so these integer triples realize the required tensors.
+
+\textbf{Why a different basis cannot give an easier remainder.}
+In these coordinates take the 32 cyclic products starting at position $d$. The products and their ordered pairwise products together span $M_4(\Z)$ over $\Z$ for each $d$. This is a finite lattice calculation. The verifier flattens the $32+32^2$ matrices into rows of length 16. Euclidean row subtraction and swapping produce 16 successive pivots of absolute value one, leaving a unimodular basis.
+
+Suppose a further rational basis change $G_d$ at each position makes all the same leaf terms integral after rescaling. The cyclic products are conjugated by $G_d$, so
+$G_d M_4(\Z)G_d^{-1}\subseteq M_4(\Z)$.
+Thus $\Lambda=G_d^{-1}\Z^4$ is stable under every matrix unit. Each coordinate projection preserves $\Lambda$, and the off-diagonal units transfer the resulting coordinate subgroups to each other. Each is a nonzero finitely generated subgroup of $\mathbb Q$, hence of the form $s\Z$ with the same $s$ for all coordinates. Therefore $\Lambda=s\Z^4$ and $G_d$ is a rational scalar times a unimodular integer matrix.
+
+The three scalars cancel in every simple tensor. The unimodular factors act invertibly over $\Z$, so subtracting the retained tensors always gives the same remainder up to integral basis changes. This step uses the \emph{full} integer span. A rational spanning calculation alone would be insufficient.
+\newpage
+\section{An eight-dimensional target for construction}
+Let $D_*$ denote $T$ minus the 32 integral tensors just constructed. Restrict its three indices, in order, to the following coordinate lists:
+\[
+\begin{array}{c|l}
+0&0,1,2,3,4,6,8,9\\
+1&0,1,2,4,5,7,8,12\\
+2&0,1,2,4,5,6,8,10
+\end{array}
+\]
+Call the resulting tensor $S$. In each mode, the eight selected slices of $D_*$ are linearly independent, and each of the 16 slices is an integer combination of them. The verifier performs exact rational elimination, checks the full slice equalities and verifies that all coefficients are integers. The largest absolute coefficients in the three modes are $1,2,2$. Thus if $E_d$ is the $16\times8$ reconstruction matrix in mode $d$, then
+\[
+                 D_*=(E_0\ot E_1\ot E_2) S.
+\]
+Indeed one can reconstruct successively in each mode because distinct mode maps commute. Conversely the restrictions recover $S$ by definition. Neither operation increases the required number of integer products. A 16-term integer decomposition of $S$ would therefore give the requested algorithm immediately, by applying the three maps and appending the 32 leaves. Conversely any 48-term completion retaining 32 yields such a decomposition by Section 7 and restriction. This proves Theorem 2. Run \texttt{python3 orbit.py --export} to print the tensor and maps as the final JSON line.
+
+\begin{theorem}
+The tensor $S$ requires at least 15 simple tensors over $\F$, hence also over $\Z$.
+\end{theorem}
+
+\textbf{Counting tight slices.} For $x\in\F^8$ write $M_x$ for the $8\times8$ matrix obtained by contracting the first index of $S$ with $x$ modulo two. The verifier supplies 16 three-dimensional subspaces in which every nonzero $x$ gives an invertible $M_x$. Their nonzero parts cover 52 distinct vectors. For example, the first subspace is generated by the binary masks $21,42,143$, where bit zero means coordinate zero.
+
+Suppose $S=\sum_{i=1}^r a_i\ot b_i\ot c_i$ modulo two with $r\le14$. In each subspace every nonzero $x$ activates at least eight summands, where active means $x^Ta_i=1$. Each summand is active on either zero or four vectors in that subspace. Thus
+$56\le4r\le56$. Every summand must be active somewhere in each subspace and every one of the 52 invertible slices has exactly eight active terms.
+\newpage
+\section{The last test and the unrestricted search}
+On any such slice, the eight active $b_i$ and eight active $c_i$ form two invertible column matrices $B,C$ with $M_x=BC^T$. Thus $C^T M_x^{-1}B=I$ and every active term satisfies
+\[
+                     c_i^T M_x^{-1} b_i=1.
+\]
+A single term must satisfy this identity simultaneously on all its active slices. Enumerate each nonzero first mask $a$ that is active somewhere in every subspace. For each nonzero $b$, solve the displayed linear equations in $c$ by binary elimination. Only 41 first masks admit any solution. Every one of those 41 is orthogonal to the nonzero mask 15. This would give $M_{15}=0$, contradicting the direct computation of $M_{15}$ from $S$. This proves Theorem 3.
+
+\textbf{Searching beyond the 32 retained terms.}
+The separate program \texttt{search48.py} encodes \emph{all} 48-term bilinear schemes modulo four. Each coefficient has low and high bits. In a product, low bits multiply and the high bit is the exclusive-or of the two cross products. In a sum, the low bits combine by exclusive-or and their product is the carry. The program constrains all 4096 tensor entries. Permuting terms sorts the first-factor parity masks. Each of the first two factors can be negated together with the third to normalize its first odd entry to one. These conventions preserve satisfiability.
+
+A refutation of this full instance would imply integer impossibility. A satisfying assignment would still need an integer lift. The separate residual instance asks for 16 products for $S$ modulo four. Refuting it would eliminate just the optimal-retention construction. Search limits and outcomes are recorded in the repository. We have neither a 48-product integer formula nor an unrestricted impossibility proof.
+
+\textbf{Verification boundary.}
+The Lean kernel checks the partition, trace computations, change-of-basis upper bound, and divisibility certificate for the 32 leaves. It also checks the slice counting and kernel-vector implications, and arithmetic identities for the search gates. The coefficient identity, lattice computations, slice reconstruction and finite mask search are checked in \texttt{orbit.py}. Their mathematical interpretation and the completeness of the SAT encoding are argued on paper. No claim of priority or expert review is intended.
+
+\textbf{Source.} \href{https://fmm.univ-lille.fr/4x4x4.html}{University of Lille fast matrix multiplication catalogue}, rational variant of AlphaEvolve by Dumas, Pernet and Sedoglavic. We use its Maple tensor file in the given order, with each factor multiplied by eight. The source digest and reproduction instructions are in the repository.
 \end{document}

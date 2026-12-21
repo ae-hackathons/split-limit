@@ -1,3 +1,5 @@
 # Universal 4×4 matrix multiplication
 
 Can two 4×4 matrices be multiplied with 48 bilinear products using integer coefficients? See the [open problem](https://proofxiv.org/problems/rank-48-algorithm-for-4x4-matrix-multiplication-over-all-rings). This project investigates the local question of how many complete terms of AlphaTensor’s 47-product binary decomposition a proposed integer formula could preserve modulo two. It does not settle the unrestricted question.
+
+Revision 2 also considers the rational 48-product scheme in the [Lille catalogue](https://fmm.univ-lille.fr/4x4x4.html). Under simultaneous rational sandwich transformations and termwise rescaling, what is the maximum number of its terms that can be made integral? Can those terms be completed to a 48-product integer formula? We solve the maximum-retention question and give an equivalent smaller problem for completion at the maximum.
