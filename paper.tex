@@ -11,7 +11,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \begin{document}
-{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad REVISION 3}
+{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad REVISION 4}
 \bigskip
 
 {\Huge Five products must change}\par
@@ -226,5 +226,72 @@ Planes & Twelve-term choices per plane & Rank test at $z$ passed & Extended\\
 \end{center}
 Counts in column three include the subset choice. No plane survives. This proves Theorem 4 by finite computation. Reduction modulo two gives the integer bound.
 
-\textbf{Scope.} \texttt{Tight.lean} checks counting, basis, duality and rank lemmas. The enumerations in \texttt{nets.py}, \texttt{planes.py} and \texttt{extend.cpp} are outside Lean. A 16-product integer construction and the unrestricted problem remain open here.
+\textbf{Scope.} \texttt{Tight.lean} checks counting, basis, duality and rank lemmas. The enumerations in \texttt{nets.py}, \texttt{planes.py} and \texttt{extend.cpp} are outside Lean. We now strengthen the bound independently of this enumeration.
+\newpage
+\section{The sixteen-product obstruction}
+\begin{theorem}
+The tensor $S$ of Section 8 has rank at least 17 over $\F$ and hence over $\Z$. Consequently a universal formula of at most 48 products can retain at most 31 terms of the specified rational scheme under the transformations of Section 6.
+\end{theorem}
+The proof is computer-assisted. It uses only the explicit tensor for the first assertion. Suppose that $M_x=\sum_{j=1}^{16}(x^Ta_j)b_jc_j^T$ over $\F$. Allow zero outer products, replacing any zero first vector by a nonzero one with a zero outer product. All 255 nonzero $M_x$ have positive rank by direct calculation, so the first factors span $\F^8$.
+
+Choose four positions whose first factors are independent, or have the form $a,a,b,c$ with $a,b,c$ independent. Every four-dimensional space $H$ annihilating their first factors sees at most twelve products. We test all such possible spaces without guessing the four factors. On restriction to $H$, discard terms whose first form becomes zero and pad to twelve with zero outer products and arbitrary nonzero forms if needed.
+
+\textbf{Recovering the counts.} Use a basis to identify $H$ with $\F^4$. Write $r_x$ for the slice rank, $v_x$ for the number of active terms, and $m_a$ for the multiplicity of nonzero restricted form $a$. With dot products interpreted as bits,
+\[
+ v_x=\sum_a m_a(x^Ta),\qquad
+ \sum_x v_x=96,\qquad
+ \sum_x(-1)^{x^Ta}v_x=-8m_a\quad(a\ne0).
+\]
+Each nonzero form is active eight times. Another nonzero form is active on four of those points, proving the last identity for distinct forms. Also $v_x\bmod 2$ is a linear form.
+
+We keep every space with $\sum r_x<84$ without testing it. Above 96 we reject immediately. Otherwise try all 16 parity forms, start each $v_x$ at the least permitted value at least $r_x$, and distribute the remaining slack in increments of two over nonzero points. For each coordinate the sum of weights on points with that bit set is divisible by four, since each term contributes four or eight. Hence the last increment, when needed, has its four bits forced. Reject negative or nonintegral multiplicities.
+
+\textbf{Symmetry.} For each supplied generator the verifier checks invertibility and $M_{Lx}=PM_xQ$ on all 256 inputs. Thus a decomposition transfers between $H$ and $LH$ by invertible maps preserving visibility of terms. The generated 384 permutations partition the 200,787 four-spaces into 875 orbits. We test one representative per orbit. A space is listed by successively adjoining the least point outside the current span within that space.
+\newpage
+\section{Testing the twelve visible products}
+For each used form $a$, list every pair $(b,c)$ of eight-bit masks satisfying
+\[
+ \operatorname{rank}(M_x+bc^T)\le v_x-1\qquad(x^Ta=1).
+\]
+This simply removes one active term. Points with $v_x-r_x\ge2$ impose no condition. Try choices jointly, smallest lists first, with repeated copies of the same form interchangeable. After each choice subtract its contribution and require the rank of every remaining slice to be at most the number of terms left active there. If only one term remains at a point, its matrix is forced.
+
+On a tight slice of rank $v_x$, the active columns on either side form independent families. For two distinct active terms $bc^T,de^T$, adding $be^T$ or $dc^T$ to the slice preserves its rank, since in these bases it adds an off-diagonal matrix unit to the identity. The verifier uses this necessary test before subtraction. Lists of at least 8,192 choices may be skipped, and a search exceeding 12,000 recursive expansions for a weight profile is accepted as inconclusive. Neither shortcut can reject a possible decomposition.
+
+\textbf{Testing extension.} When all twelve terms have been selected and all are nonzero, let $W$ be the span of their outer products. The map
+\[
+ \F^8/H\longrightarrow M_8(\F)/W,\qquad x+H\mapsto M_x+W
+\]
+is well defined. For a genuine completion with twelve visible terms, the four missing first forms vanish on $H$. If independent, they give four distinct nonzero directions in the quotient activating just one missing term each. Thus at least four directions must admit a rank-one representative modulo $W$. A zero missing term also satisfies this test because $W$ contains a rank-one matrix.
+
+For the repeat pattern $a,a,b,c$, the map to the three activation bits for $a,b,c$ has rank three on the quotient. Each of $000,010,001$ has two preimages. Drop the zero direction. The five remaining directions admit a rank-one representative since a zero contribution can again use a rank-one matrix in $W$. We make no inference for other dependent quadruples.
+
+The checker tries all $2^{12}$ subset sums in $W$ for each of the 15 nonzero directions. It requires at least four hits. When a selected product is zero, it skips this extension test. Thus if fewer than twelve terms were visible, the zero padding always provides a safe branch.
+\newpage
+\section{From four positions to the whole tensor}
+In total 27,778 spaces $H$ survive, including all 27,282 with rank sum below 84. Store their orthogonal complements $U=H^\perp$. For an independent triple $a,b,c$ record the set $E(a,b,c)$ of all $d$ outside its span such that $\langle a,b,c,d\rangle$ is stored. This is a necessary test for independent quadruples.
+
+\textbf{Why no factor can repeat.} If $a$ occurs twice, extend one copy to a basis using seven other first factors. Choose any two $b,c$ of those seven. Every four-space containing $\langle a,b,c\rangle$ must be stored, by applying the repeat test to its orthogonal complement. Thus $E$ must contain all 248 outside masks. The 21 choices give different three-spaces since the eight vectors are independent. Each three-space has $7\cdot6\cdot4/6=28$ unordered bases, all with this same property. But only 336 independent unordered triples have 248 extensions, fewer than the required 588.
+
+\textbf{Eight more first factors.} Enumerate increasing independent eight-tuples whose every four-subset passes the stored-space test. When appending a vector, intersect the available larger masks with $E$ for each newly formed triple, discarding the span of the current tuple. At a complete basis $B$, a further factor $d$ must lie in
+\[
+ A_B=\left(\bigcap_{\{a,b,c\}\subset B}
+ \big(E(a,b,c)\cup\langle a,b,c\rangle\big)\right)
+ \setminus(B\cup\{0\}).
+\]
+Including the span deliberately leaves dependent quadruples unrestricted. We need eight distinct additional masks. For every nonzero $x$ at least $r_x$ members of $B\cup A_B$ must have dot product one with $x$, even when we allow all the extras simultaneously.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Test & Bases remaining\\
+\midrule
+All independent quadruples pass & 268,128\\
+At least eight extra masks & 576\\
+Enough active masks on every slice & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+This contradiction proves the binary bound. Reducing integer products modulo two cannot increase their number. Theorem 2 now excludes retaining 32 terms with a budget of 48. A different integer formula could still exist.
+
+\textbf{Audit.} \texttt{Four.lean} proves the removal inequality, character and weight identities, and counting implications. The symmetry and finite data checks use \texttt{restrict16.py} and \texttt{exclude16.cpp}. The complete proof is not formalized in Lean. The independent 15-product argument on pages 9--10 is unnecessary for this bound.
 \end{document}

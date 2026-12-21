@@ -1,8 +1,21 @@
 # Audit record
 
+## Revision 4 · local only
+
+[Source archive](indago.zip) · [Kernel summary](kernel-summary.json) · [Enumeration](exclude16.txt) · [Paper, pages 11–13](paper.pdf#page=11)
+
+Local Indago intake placed every file and found no open intake questions. Lean and Mathlib 4.19.0 compiled six archived modules. Indago’s Check.lean replayed **53 theorem declarations** including generated declarations, with no kernel errors, rejections or nonstandard axioms. The archived files match the sources and SHA-256 manifest.
+
+[Four.lean](Four.lean) adds ten theorems on slice rank after removing a product, character sums, weight recovery and counting implications. Python verifies the symmetry generators and coverage. C++ checks every orbit and then the possible bases. The C++ run with undefined-behavior checks enabled produced the same counts. The link between these computations and the tensor-rank conclusion is argued in the paper. The full result has no end-to-end Lean proof or hosted referee verdict.
+
+The bound excludes using 32 retained terms to reach 48. Other 48-product schemes remain possible. No new hosted charges were incurred.
+
+ZIP SHA-256
+`99bf2665278df9ece0cfe6e7e30fe97ae525111a800d4a38c06bb81a727e79bb`
+
 ## Revision 3 · local only
 
-[Source archive](indago.zip) · [Kernel summary](kernel-summary.json) · [Net counts](nets-results.txt) · [Plane counts](planes-results.txt)
+[Source archive](indago-v3.zip) · [Kernel summary](kernel-summary-v3.json) · [Net counts](nets-results.txt) · [Plane counts](planes-results.txt)
 
 Local Indago intake found one Lean project with five modules, no open intake questions and no unplaced files. Lean and Mathlib 4.19.0 compiled the archived sources. Indago’s Check.lean replayed **43 theorem declarations** including generated declarations. There were no kernel errors, rejections or nonstandard axioms. All archived files were checked against the working sources and ZIP checksums.
 

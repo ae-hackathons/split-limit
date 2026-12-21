@@ -1,12 +1,12 @@
-# Five products must change · revision 3
+# Five products must change · revision 4
 
-[Interactive demo](https://ae-hackathons.github.io/split-limit/) · [Ten-page paper](paper.pdf) · [New argument, page 9](https://ae-hackathons.github.io/split-limit/paper.pdf#page=9) · [Verification scope](INDAGO.md)
+[Interactive demo](https://ae-hackathons.github.io/split-limit/) · [Thirteen-page paper](paper.pdf) · [New argument, page 11](https://ae-hackathons.github.io/split-limit/paper.pdf#page=11) · [Verification scope](INDAGO.md)
 
 Can two 4×4 matrices be multiplied with 48 bilinear products over every ring? **The unrestricted question remains open.** An integer formula would work over arbitrary rings, preserving factor order even for noncommuting inputs.
 
 ## Two routes
 
-- **Rational to integer.** Exactly 32 of the 48 terms in the specified Lille formula can become integral simultaneously under rational sandwich changes of basis and product-preserving rescaling. The maximizing set is unique. Completing it with 16 products is equivalent to decomposing one explicit [8×8×8 integer tensor](residual.json) into at most 16 integer products. We now rule out 15 or fewer for that tensor. The 16-product case remains unresolved. See [orbit.py](orbit.py) and [output](orbit-results.txt).
+- **Rational to integer.** Exactly 32 of the 48 terms in the specified Lille formula can become integral simultaneously under rational sandwich changes of basis and product-preserving rescaling. The maximizing set is unique. Completing it with 16 products is equivalent to decomposing one explicit [8×8×8 integer tensor](residual.json) into at most 16 integer products. **The remainder needs at least 17 products even modulo two.** Thus at most 31 of these terms can participate together in any 48-product integer formula under the stated transformations. See [orbit.py](orbit.py) and [output](orbit-results.txt).
 - **Binary to integer.** An integer formula of at most 48 products can retain at most 42 of AlphaTensor's 47 complete terms modulo two. The test covers all 178,365 choices of four omitted terms including 54 cases that need exact refinement. See [verify.py](verify.py) and [output](verification.txt).
 
 ## Reproduction
@@ -17,6 +17,21 @@ Use Python 3.10+ without optimization. The new enumeration requires NumPy and a 
 2. Run `python3 verify.py` for the earlier binary argument. Allow several minutes.
 3. Run `lake build` with Lean and Mathlib 4.19.0. [Orbit.lean](Orbit.lean) includes the integer coefficient table, trace certificate and counting argument. [Integral.lean](Integral.lean) proves the sandwich bound with rational rescalings and checks arithmetic gate identities. [Attain.lean](Attain.lean) checks the 32 divisibility witnesses. [Barrier.lean](Barrier.lean) covers algebra in the binary argument. [Tight.lean](Tight.lean) checks the plane argument, group counts, basis options, duality and rank lemmas. The paper and executable checks supply the remaining steps. The complete results are not formalized end to end.
 4. Run `pdflatex paper.tex` twice. Open index.html for the demo. Run `node test.cjs` for its binary test.
+
+### Reproduce the 16-product exclusion
+
+Run with Python 3.10+, NumPy and a C++17 compiler. Leave assertions enabled. On the development machine this takes under a minute. The rank bound stands independently of the older 15-product argument.
+
+```sh
+python3 orbit.py --export | tail -1 | diff residual.json -
+c++ -O3 -std=c++17 exclude16.cpp -o exclude16
+python3 restrict16.py > run16.txt
+diff exclude16.txt run16.txt
+```
+
+[Pages 11–13](paper.pdf#page=11) explain the proof. [Python](restrict16.py) verifies each generator in [symmetries.json](symmetries.json), constructs 384 symmetries and covers all 200,787 four-spaces. [C++](exclude16.cpp) checks weight profiles, subtracts candidate products and tests extension. It keeps inconclusive cases. The test is necessary for independent quadruples and for a repeated factor with two other independent factors. For other dependent quadruples we allow all possibilities. Among 268,128 candidate bases, 576 have at least eight potential extras. Every one fails the slice-rank test. See [counts](exclude16.txt).
+
+[Four.lean](Four.lean) proves the removal bound, the Walsh transform for four-bit forms, the weight budget and counting implications. The finite enumeration and the connection between its checks and the tensor remain outside Lean. The unrestricted problem and the attainability of 31 retained terms remain unresolved.
 
 ### Reproduce Sections 10 and 11
 
@@ -43,4 +58,4 @@ Run `python3 search48.py full.cnf` for all 48-product formulas modulo four, or `
 - Copyright 2022 DeepMind Technologies Limited. The 47 binary triples in verify.py and demo.js adapt [AlphaTensor](https://github.com/google-deepmind/alphatensor/tree/1949163da3bef7e3eb268a3ac015fd1c2dbfc767/algorithms), factorizations_f2.npz, key 4,4,4, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each column is packed in row order with bit 0 first. Source archive SHA-256 is 70f09f349d8d2874ef0e0e089459c7320f5aa3eef277df5ffa67f573709db2da.
 - [Fawzi et al.](https://doi.org/10.1038/s41586-022-05172-4) give the binary formula. An [earlier preprint](https://proofxiv.org/papers/e30bb664-4af4-4072-98ca-7b84c02e631a) addresses a correction retaining all 47 terms.
 
-Tiago de Gaspari · Independent AI-assisted research draft. Research priority and the full argument await independent review. The hosted Indago link covers only the original submission. The [revision 3 ZIP](indago.zip) includes the sources required for local checks.
+Tiago de Gaspari · Independent AI-assisted research draft. Research priority and the full argument await independent review. The hosted Indago link covers only the original submission. The [revision 4 ZIP](indago.zip) includes the sources required for local checks.

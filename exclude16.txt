@@ -1,0 +1,47 @@
+384 verified symmetries, 875 orbits
+sum  tested  retained
+60 12 12
+62 6 6
+68 96 96
+69 96 96
+72 384 384
+76 4635 4635
+77 2352 2352
+78 450 450
+79 48 48
+80 11139 11139
+81 7680 7680
+82 384 384
+84 28304 496
+85 14160 0
+86 3744 0
+87 320 0
+88 34176 0
+89 14592 0
+90 1920 0
+92 30426 0
+93 9888 0
+94 1443 0
+95 192 0
+96 21004 0
+97 3840 0
+100 7488 0
+101 528 0
+102 48 0
+104 1152 0
+108 280 0
+spaces 200787, retained 27778, profiles inspected 66151
+complete sorted triples 336
+0 extras: 24576 bases
+1 extras: 52608 bases
+2 extras: 110400 bases
+3 extras: 42048 bases
+4 extras: 24192 bases
+5 extras: 9984 bases
+6 extras: 3552 bases
+7 extras: 192 bases
+8 extras: 384 bases
+9 extras: 192 bases
+268128 bases; maximum 9 extra factors
+0 bases pass the size and slice tests
+16 products excluded over F2.

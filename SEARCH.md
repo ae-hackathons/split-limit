@@ -1,5 +1,7 @@
 # Direct search for a 48-product algorithm
 
+**Revision 4.** The [four-space argument](paper.pdf#page=11) now excludes both residual instances at 15 and 16 products, even modulo two. This conclusion follows from [exhaustive necessary tests](exclude16.txt). The historical SAT runs below timed out. The full 48-product instance remains unresolved.
+
 A universal integer algorithm would survive reduction modulo four. The unrestricted search allows arbitrary coefficients modulo four for every factor in all 48 products. It requires no overlap with the rational or binary reference schemes. See [Section 9](paper.pdf#page=8) for the two symmetry conventions and [search48.py](search48.py) for the encoder.
 
 | Instance | Variables | Clauses | CaDiCaL 2.1.2 at 75 seconds |

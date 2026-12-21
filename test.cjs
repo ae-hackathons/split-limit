@@ -27,3 +27,8 @@ assert.equal(planes.length,7)
 assert.equal(planes.reduce((s,row)=>s+row[3],0),6693622)
 assert(planes.every(row=>row[5]===0))
 console.log('All seven plane counts match the extension test.')
+const steps=JSON.parse(html.match(/const stages=(.*)/)[1])
+const counts=fs.readFileSync('exclude16.txt','utf8')
+const rows=[...counts.matchAll(/^(\d+) extras: (\d+) bases/gm)]
+assert.deepEqual(steps.map(s=>s[1]),[rows.reduce((a,b)=>a+Number(b[2]),0),rows.filter(b=>Number(b[1])>=8).reduce((a,b)=>a+Number(b[2]),0),Number(counts.match(/(\d+) bases pass/)[1])])
+console.log('All three elimination stages match the 16-product verifier.')

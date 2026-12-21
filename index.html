@@ -30,19 +30,28 @@ article{max-width:760px;margin:45px auto}footer{border-top:1px solid;padding-top
 <p id="hint" aria-live="polite"></p>
 <small>GREEN · KEPT &nbsp; / &nbsp; ORANGE · CONFLICT &nbsp; / &nbsp; GREY · REMOVED</small>
 </section>
-<article><h2>Exactly 32 can survive.</h2>
+<article><h2>Exactly 32 can become integral.</h2>
 <p>The middle term of each group conflicts with both neighbors. If we keep either conflicting pair, an expression that must be an integer equals ½. At most two terms per group can survive. We found a single change of basis that makes all 32 outer terms integral together.</p>
 <p>These groups show just the conflicts needed for the proof. A selection with no displayed conflicts might still be impossible.</p>
-<small>REVISION 3 / THE REMAINDER</small>
+<small>REVISION 4 / THE 16-PRODUCT TEST</small>
+<h2>Keeping 32 costs at least 49.</h2>
+<p>After those 32 terms, the remainder is an <a href="residual.json">8 × 8 × 8 integer tensor</a>. We need it to fit into 16 products. It requires at least 17, even when we only track whether each number is odd or even.</p>
+<section><small>FOLLOW THE ELIMINATION</small>
+<p>Eight independent first factors must form a basis. We need eight more distinct factors to reach sixteen. Choose a step to see what survives.</p>
+<div class="controls" id="stages"></div>
+<p id="stageReport" aria-live="polite"></p>
+<a href="exclude16.txt">View all counts</a></section>
+<p>Any 48-product integer formula can keep <b>at most 31</b> terms from this rational scheme under the stated basis changes and rescalings. We don’t yet know whether 31 can be kept. The unrestricted problem remains open.</p>
+<p><a href="paper.pdf#page=11">Proof, pages 11–13</a> · <a href="https://github.com/ae-hackathons/split-limit#reproduce-the-16-product-exclusion">Reproduce the computation</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/Four.lean">Lean proofs</a></p>
+<small>EARLIER CHECK / FIFTEEN PRODUCTS</small>
 <h2>Fifteen falls short.</h2>
-<p>The missing piece is an <a href="residual.json">8 × 8 × 8 integer tensor</a>. Any integer formula also works modulo two. In that simpler arithmetic, a 15-product formula must use exactly eight products on each of three related matrix slices. There are seven ways to choose those slices in the subspace we tested.</p>
+<p>Here is a separate argument for the same remainder. Modulo two, a 15-product formula must use exactly eight products on each of three related matrix slices. There are seven ways to choose those slices in the subspace we tested.</p>
 <section><small>EXPLORE THE SEVEN PLANES</small>
 <p>Choose a plane by its three slice numbers. Each number encodes a binary vector.</p>
 <div class="controls" id="planes"></div>
 <p id="planeReport" aria-live="polite"></p>
 <a href="planes-results.txt">See the raw counts</a></section>
 <p>Across all seven planes, none of the 6,693,622 candidate groups of twelve products can extend to fifteen. The three remaining products would have to supply the same three left columns across every slice. The rank test rules that out.</p>
-<p><b>Exactly 16 would finish this route.</b> An integer formula of that size would give 32 + 16 = 48 products over every ring. We have neither that formula nor a proof that it is impossible. Other routes to 48 remain open.</p>
 <p><a href="paper.pdf#page=9">Proof, pages 9–10</a> · <a href="https://github.com/ae-hackathons/split-limit#reproduce-sections-10-and-11">Reproduce the counts</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/SEARCH.md">Test a formula</a></p>
 </article>
 <small>02 / START WITH BINARY ARITHMETIC</small>
@@ -54,12 +63,12 @@ article{max-width:760px;margin:45px auto}footer{border-top:1px solid;padding-top
 <div class="matrices"><div>Input A<div class="grid"></div></div><div>Input B<div class="grid"></div></div><div>Standard · 64<div class="grid"></div></div><div>Shortcut · 47<div class="grid"></div></div></div>
 <div role="status" id="answer"></div>
 </section>
-<article><p><b>Unreviewed draft.</b> The hosted Indago report covers the original paper only. It passed the Lean check, then a quota stopped the review. Revision 3 has local checks. <a href="https://github.com/ae-hackathons/split-limit/blob/main/INDAGO.md">Audit details</a></p><small>FROM AN EXAMPLE TO A PROOF</small><h2>Could one extra product fix it?</h2>
+<article><p><b>Unreviewed draft.</b> The hosted Indago report covers the original paper only. It passed the Lean check, then a quota stopped the review. Revision 4 has local checks. <a href="https://github.com/ae-hackathons/split-limit/blob/main/INDAGO.md">Audit details</a></p><small>FROM AN EXAMPLE TO A PROOF</small><h2>Could one extra product fix it?</h2>
 <p>The demo uses the binary coefficients as ordinary zeros and ones. A mismatch only rules out that simple choice. We let every coefficient change by any even amount, then let four products be replaced by five completely new ones.</p>
 <p>There are <b>178,365</b> ways to choose four products. A linear test left just <b>54</b> cases in the part of the proof where the new factors stay inside the old spans. Each case gave 92 candidate bases. All 4,968 failed. The paper handles the other cases separately.</p>
 <h2>What still might work?</h2>
 <p>A 48-product integer formula can keep at most 42 of the original 47 complete terms modulo two. Each term includes the weights that send its result to the output cells. Changing at least five terms is necessary. Whether any 48-product integer formula exists remains open.</p>
-<p><a href="paper.pdf">Read the ten-page argument</a> · <a href="indago.zip">Download the audit package</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/INDAGO.md">Verification scope</a></p></article>
+<p><a href="paper.pdf">Read the thirteen-page argument</a> · <a href="indago.zip">Download the audit package</a> · <a href="https://github.com/ae-hackathons/split-limit/blob/main/INDAGO.md">Verification scope</a></p></article>
 <footer>Tiago de Gaspari · AI-assisted preprint · Coefficients adapted from <a href="https://github.com/google-deepmind/alphatensor">AlphaTensor</a>, © 2022 DeepMind Technologies Limited, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
 <script src="demo.js"></script><script>
 const el=id=>document.getElementById(id),grids=[...document.querySelectorAll('.grid')]
@@ -137,4 +146,15 @@ for(const [x,y,z,n,hits,left] of planeData){
  el('planes').append(button)
 }
 el('planes').firstElementChild.click()
+const stages=[["1 · Four at a time",268128,"Each group of four basis factors must pass a restriction test. We checked all 200,787 four-dimensional subspaces."],["2 · Eight extras",576,"Only 384 bases allow eight potential extras and 192 allow nine. Every other basis falls short."],["3 · Slice ranks",0,"Even using every potential extra, each remaining basis has a matrix slice whose rank exceeds its number of active products."]]
+for(const [name,count,explain] of stages){
+ const button=document.createElement('button')
+ button.textContent=name
+ button.onclick=()=>{
+   for(const b of el('stages').children)b.setAttribute('aria-pressed',String(b===button))
+   el('stageReport').textContent=count.toLocaleString('en-US')+' bases remain. '+explain
+ }
+ el('stages').append(button)
+}
+el('stages').firstElementChild.click()
 </script></html>
