@@ -1,5 +1,21 @@
 # Direct search for a 48-product algorithm
 
+## Revision 7
+
+The [exhaustive classification](README.md#revision-7) supersedes the older shifted and 27-term SAT attempts. Of 159 representative targets, 157 have rank above 16. The two exceptions have rank 16 and fail the extension test. The full search has no retention assumption.
+
+| Modulo-four target | Seconds | Seed | Conflicts | Result |
+|---|---:|---:|---:|---|
+| Full 48 | 300 | 159 | 793,516 | UNKNOWN |
+| Keep 26 and find 22 | 75 | 26 | 325,041 | UNKNOWN |
+
+```sh
+python3 search48.py full.cnf
+cadical -t 300 --seed=159 full.cnf
+python3 searchkeep.py first26.cnf --omit 0 1 2 20 28 42
+cadical -t 75 --seed=26 first26.cnf
+```
+
 ## Revision 6
 
 All 192 cases were searched separately over both rings. Every solver run returned UNKNOWN. A timeout leaves feasibility open. The binary equivalence and five-pivot argument on [pages 17–18](paper.pdf#page=17) are independent of these runs.

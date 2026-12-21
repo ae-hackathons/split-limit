@@ -11,7 +11,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \begin{document}
-{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad REVISION 6}
+{\color{ink}\sffamily\bfseries FAST MATRIX MULTIPLICATION \quad / \quad REVISION 7}
 \bigskip
 
 {\Huge Five products must change}\par
@@ -348,7 +348,7 @@ $t$ & Omission sets & Singleton & Direct & Unresolved\\
 \end{tabular}
 \end{center}
 
-For $0\le t\le4$ the total is at least $(32-t)+(17+t)=49$, proving Theorem 6. At $t=5$ all 192 unresolved cases have guarantee four, giving a lower bound of 21 for a budget of 21. For example, return the leaves numbered $0,1,2,20,28$ to the remainder. We have no 21-product decomposition or refutation for that target. Other approaches to 48 are also open.
+For $0\le t\le4$ the total is at least $(32-t)+(17+t)=49$, proving Theorem 6. At $t=5$ all 192 cases left by this test have guarantee four, giving a lower bound of 21 for a budget of 21. For example, return the leaves numbered $0,1,2,20,28$ to the remainder. Theorem 8 below excludes 21 products for that target. Other approaches to 48 are also open.
 
 \textbf{Verification.} \texttt{Retain.lean} proves the singleton step for a binary field with isolating functionals, including existence of a pivot, projection of a finite decomposition and the one-product increase given a core bound. It checks the final arithmetic implications. The lattice argument, multi-label projection argument and interpretation of \texttt{retention.py} are on paper. The binary bound of Theorem 5 remains computer-assisted. The list \texttt{open27.json} records omitted leaf indices in catalogue order, starting at zero.
 \newpage
@@ -396,4 +396,71 @@ for some eight-bit $t$.
 Theorem 5 excludes $t=0$. Of the 384 core actions used here, two fix the ordered pair $([2],[11])$. Their action on the nonzero $t$ gives 63 singletons and 96 pairs, verified in \texttt{shifts.py}. This proves Theorem 7. These tests are necessary only. Even finding a binary decomposition for a shift would leave the reverse construction and integer equations to solve.
 
 \textbf{Scope.} \texttt{Transport.lean} proves rank transport in both directions and the single pivot implication. The five applications above and the concrete data checks remain outside Lean. The unrestricted 48-product problem remains open.
+\newpage
+\section{Classifying the shifts}
+\begin{theorem}
+Over $\F$, put $S_t=S+t\ot[2]\ot[11]$. Among all 255 nonzero shifts only $t=[132],[243]$ have rank at most 16. They have respectively eleven and one decompositions of length 16 up to permutation, and both ranks are 16. The core $S$ has binary rank exactly 17. None of the twelve decompositions can arise from the five pivots of Section 19. Thus the 192 remainders of Theorem 7 have binary rank at least 22, and a universal integer formula of length at most 48 retains at most 26 specified Lille products under the transformations of Section 6.
+\end{theorem}
+
+The proof is computer-assisted. The verifier \texttt{shifted.cpp} tests every nonzero mask, including both members of each two-element orbit. Write a proposed formula as $\sum_{i=1}^{16} a_i\ot b_i\ot c_i$, with all $a_i$ nonzero. Pad shorter formulas with copies of an existing first mask and zero complementary products. The test for repetitions below therefore excludes shorter formulas too. Every nonzero first-mode slice has positive rank in every instance.
+
+\textbf{Capacities of four-spaces.} For each four-space $U$ of first masks, let $H=U^\perp$. If $k$ positions lie in $U$, at most $16-k$ products are visible on $H$. For each $m=12,11,\ldots,1$, test the possibility of at most $m$ visible terms. Pad to exactly $m$ with arbitrary nonzero restricted forms carrying zero matrices. Use the parity, weight and Walsh tests on page 11 with total weight $8m$. A rank sum exceeding $8m$ fails. A slack greater than 11 is accepted without further tests.
+
+For each admissible weight profile, each occurring restricted form must individually admit a complementary matrix passing the removal inequalities on page 12. If none of its active points is tight, leave the form unrestricted. Otherwise it must carry a nonzero matrix. Intersect the lists of possible pairs at every active point of slack zero or one. This test uses no joint or extension assumptions from page 12. A profile passing every individual test suffices to keep $m$ possible.
+
+The first failure at $m$ gives the upper bound $C_U=15-m$ on occupancy. Use 15 if no test fails, since zero visible terms are impossible. Cache these tests by the four bits of the restriction of $t$ to $H$, which determine every slice there.
+\newpage
+\section{From capacities to first masks}
+For a three-space $W$ with $k\ge m$ positions, $m=3$ or 4, each of its 31 nonzero quotient classes corresponds to one four-space $U\supset W$. Its population is at most $C_U-k$, hence each $C_U\ge m$. Summing over all classes and then over the 16 classes active at each $0\ne x\in W^\perp$ gives
+\[
+ \sum_{U\supset W}(C_U-m)\ge16-m,\qquad
+ \sum_{U\supset W,\ x\notin U^\perp}(C_U-m)\ge r_x.
+\]
+Indeed the first left side is at least $16-k+31(k-m)$. Here $r_x$ is the rank of the slice at $x$. We use $C_U-3$ as the stored capacity. The bounds check all 97,155 three-spaces.
+
+\textbf{Repeated masks.} Suppose $a$ occurs twice. No two-space can contain four positions: every surrounding three-space would have to allow four. For each plane the verifier checks whether the union of such surrounding spaces covers all nonzero masks. Full coverage would stop the proof as inconclusive. Since first masks span, this excludes a third copy and ensures that the 14 remaining factors have distinct nonzero classes modulo $a$.
+
+Choose the smaller representative $b$ of each class. The space spanned by $a,b$ and any one of the 13 other classes must allow four positions. The union of these qualifying three-spaces through $a,b$ must therefore contain at least $3+2\cdot13=29$ nonzero vectors. Search for 14 classes satisfying this condition and the pairwise four-position test. Any three independent classes together with $a$ span a four-space which must allow five positions. Finally every $x\ne0$ orthogonal to $a$ must activate at least $r_x$ classes. No repeated case survives.
+
+\textbf{Distinct masks.} Search increasing sets of size 16, ordered by frequency in four-spaces allowing four positions. For each pair, future masks must lie in the union of three-spaces through the pair allowing three. A dependent third mask would require every such surrounding space to allow three. For each independent triple, require its span to allow three, discard future masks inside it unless it allows four, and require every outside extension to span a four-space allowing four. Stop a branch if too few options remain. All these tests are necessary. Retaining extra options does not affect completeness.
+\newpage
+\section{Why the twelve solutions cannot extend}
+Across the 255 shifts, 28,319 sets reach size 16, 656 meet every slice rank, and 12 admit individual nonzero complementary pairs for every mask. For each such set the verifier tries the pairs jointly, shortest list first, subtracting the candidate at all active slices. Reject only if a residual rank exceeds the number of remaining active terms. At depth 16 all residual slices must vanish. The resulting counts are
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Shift & Sets of 16 & Slice test passed & Solutions\\
+\midrule
+132 & 28,313 & 654 & 11\\
+243 & 2 & 2 & 1\\
+All other shifts & 4 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each solution plus its shift product reconstructs $S$. Theorem 5 supplies the matching lower bound. A second run with slack cutoff 12 instead of 11, with undefined-behavior checks enabled, returned exactly the same twelve solutions.
+
+\textbf{Keep one coordinate longer.} Return to page 18 immediately after the two hub pivots. Apply only the free $C$ projection, $c_0\mapsto[11]$. The first hub vanishes and the second becomes $[96]\ot(b_0+[2])\ot u$ for some $u$. Sending $b_0$ to $[2]$ now gives a listed solution $\sum_i p_i\ot q_i\ot s_i$ of $S_t$. Before this last projection the $A,C$ factors were the same. Taking the $b_0$ coordinate instead forces
+\[
+ t\ot[11]+[96]\ot u = \sum_{i=1}^{16}\beta_i p_i\ot s_i.
+\]
+The 16 right-hand columns together with $[96]\ot e_j$ for eight basis vectors have rank 24 in every case. Appending $t\ot[11]$ raises this to 25. This contradiction proves Theorem 8. Interchanging the final projections gives a second obstruction using $t\ot[2]$, $[161]\ot e_j$ and $p_i\ot q_i$.
+
+\textbf{Verification.} \texttt{Witness.lean} checks all twelve packed identities and both separating functionals per identity. \texttt{Capacity.lean} proves counting and obstruction lemmas. The enumeration and its connection to the projection argument remain outside Lean. With 26 terms retained, the earlier tests leave 5,504 of 906,192 omission sets unresolved (\texttt{six.py}). The unrestricted question is open.
+\newpage
+\section{The exact integer cost of keeping 27 to 32 terms}
+\begin{theorem}
+The eight-coordinate integer core has rank exactly 17 over $\Z$. For each subset of $m$ integral leaves in the fixed coordinates with $27\le m\le32$, the remainder has rank exactly $49-m$ both over $\Z$ and after reduction modulo two.
+\end{theorem}
+The lower bounds follow from Theorems 5 through 8, including the direct and singleton tests on page 16. For the upper bound we provide twelve explicit integer decompositions of length 17. Append the $32-m$ omitted integral leaves to any expanded decomposition. This gives the claimed cost for every subset, and reduction gives the same upper bound over $\F$.
+
+\textbf{Construction.} Start with any of the twelve binary solutions and add back its shift product. Let $P$ be a current list of 17 triples, correct modulo $2^k$, and let $D(P)$ be the sum of their outer products. To find coefficients correct modulo $2^{k+1}$, solve over $\F$
+\[
+ \sum_i (x_i\ot b_i\ot c_i+a_i\ot y_i\ot c_i+a_i\ot b_i\ot z_i)
+ = (S-D(P))/2^k\pmod 2.
+\]
+Add $2^k$ times the corrections and center the residues. Terms involving two corrections vanish at this precision. The code fixes the first odd entry of each first and second vector, and prefers small squared norm when more than sixteen candidates are available. This heuristic is only for discovery. We require literal equality over $\Z$ at all 512 entries. All twelve resulting lists in \texttt{integer17.json} pass, with coefficients of absolute value at most two.
+
+\textbf{A full formula.} Apply the integer expansion matrices of Section 8 to the sixth list and append the 32 integral leaves. In \texttt{formula49.json} the leaves appear first. The third factor is in trace order, so index $4k+i$ contributes to output $(i,k)$. Each product multiplies an input-$A$ combination on the left by an input-$B$ combination on the right. Integer coefficients mean repeated addition and additive inverses. No division or commutation is used.
+
+\textbf{Verification.} \texttt{IntegerCore.lean} checks one integer construction. \texttt{Formula49.lean} checks its expanded list against all 4,096 target entries. Python checks every construction and expansion. The full lower bound still uses computer enumeration outside Lean. A formula using at most 26 retained terms, including one unrelated to the reference scheme, remains possible.
 \end{document}

@@ -1,0 +1,18 @@
+48 scaled terms reproduce all 4096 coefficients.
+16 disjoint stars. Exactly 32 terms integral after the basis change.
+All three cyclic product lattices generate the full matrix ring.
+Integral slice reconstruction in all modes. Maximum absolute coefficients [1, 2, 2]
+52 invertible slices. Feasible first factors 41 annihilator [0, 15, 160, 175]
+14 products impossible for the residual over F2, hence over Z.
+1 max 2 sum 190 verified 512 + 4096
+2 max 2 sum 208 verified 512 + 4096
+3 max 2 sum 234 verified 512 + 4096
+4 max 2 sum 230 verified 512 + 4096
+5 max 2 sum 204 verified 512 + 4096
+6 max 2 sum 180 verified 512 + 4096
+7 max 2 sum 204 verified 512 + 4096
+8 max 2 sum 182 verified 512 + 4096
+9 max 2 sum 232 verified 512 + 4096
+10 max 2 sum 212 verified 512 + 4096
+11 max 2 sum 216 verified 512 + 4096
+12 max 2 sum 202 verified 512 + 4096

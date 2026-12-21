@@ -1,12 +1,20 @@
-# Five products must change · revision 6
+# Five products must change · revision 7
 
-[Interactive demo](https://ae-hackathons.github.io/split-limit/) · [Eighteen-page paper](paper.pdf) · [New argument, page 17](https://ae-hackathons.github.io/split-limit/paper.pdf#page=17) · [Verification scope](INDAGO.md)
+[Interactive demo](https://ae-hackathons.github.io/split-limit/) · [22-page paper](paper.pdf) · [New proofs, pages 19–22](https://ae-hackathons.github.io/split-limit/paper.pdf#page=19) · [Verification scope](#revision-7)
 
 Can two 4×4 matrices be multiplied with 48 bilinear products over every ring? **The unrestricted question remains open.** An integer formula would work over arbitrary rings, preserving factor order even for noncommuting inputs.
 
+## Revision 7
+
+**Keeping 27 Lille terms takes exactly 22 more products.** Every subset of 27 to 32 of the integral leaves costs exactly 49 products in total. This uses the transformation model on page 5. The [integer core](residual.json) has rank exactly 17 both over the integers and modulo two. We give [twelve integer constructions](integer17.json) and a [full 49-product formula](formula49.json).
+
+Of 159 shifted binary problems, 157 have no 16-product formula. Masks 132 and 243 have eleven and one respectively, up to ordering. [All 12](witnesses.json) fail to extend back to 21 products for the 27-term remainder. [Theorems 8 and 9](paper.pdf#page=19) give the computer-assisted proof. With 26 retained terms, [5,504 cases](open26.json) remain unresolved by these tests.
+
+**Local verification.** [Capacity.lean](Capacity.lean) proves counting and extension lemmas. [Witness.lean](Witness.lean) checks the twelve packed identities and both dual certificates per identity. [IntegerCore.lean](IntegerCore.lean) checks a 17-term integer identity. [Formula49.lean](Formula49.lean) checks the expanded trace coefficients. The C++ search, data correspondence, earlier reductions and their mathematical interpretation remain outside the Lean proof. This draft has no independent review.
+
 ## Two routes
 
-- **Rational to integer.** Exactly 32 of the 48 terms in the specified Lille formula can become integral simultaneously under rational sandwich changes of basis and product-preserving rescaling. The maximizing set is unique. Completing it with 16 products is equivalent to decomposing one explicit [8×8×8 integer tensor](residual.json) into at most 16 integer products. **The remainder needs at least 17 products even modulo two.** Dropping one term raises that bound to 18. The new argument excludes keeping **28 or more** terms in a 48-product integer formula under the stated transformations. See [orbit.py](orbit.py) and [output](orbit-results.txt).
+- **Rational to integer.** Exactly 32 of the 48 terms in the specified Lille formula can become integral simultaneously under rational sandwich changes of basis and product-preserving rescaling. The maximizing set is unique. Completing it with 16 products is equivalent to decomposing one explicit [8×8×8 integer tensor](residual.json) into at most 16 integer products. **The remainder needs at least 17 products even modulo two.** Dropping one term raises that bound to 18. Revision 7 excludes keeping **27 or more** terms in a 48-product integer formula under the stated transformations. See [orbit.py](orbit.py) and [output](orbit-results.txt).
 - **Binary to integer.** An integer formula of at most 48 products can retain at most 42 of AlphaTensor's 47 complete terms modulo two. The test covers all 178,365 choices of four omitted terms including 54 cases that need exact refinement. See [verify.py](verify.py) and [output](verification.txt).
 
 ## Reproduction
@@ -17,6 +25,32 @@ Use Python 3.10+ without optimization. The new enumeration requires NumPy and a 
 2. Run `python3 verify.py` for the earlier binary argument. Allow several minutes.
 3. Run `lake build` with Lean and Mathlib 4.19.0. [Orbit.lean](Orbit.lean) includes the integer coefficient table, trace certificate and counting argument. [Integral.lean](Integral.lean) proves the sandwich bound with rational rescalings and checks arithmetic gate identities. [Attain.lean](Attain.lean) checks the 32 divisibility witnesses. [Barrier.lean](Barrier.lean) covers algebra in the binary argument. [Tight.lean](Tight.lean) checks the plane argument, group counts, basis options, duality and rank lemmas. The paper and executable checks supply the remaining steps. The complete results are not formalized end to end.
 4. Run `pdflatex paper.tex` twice. Open index.html for the demo. Run `node test.cjs` for its binary test.
+
+### Reproduce the exhaustive classification and integer construction
+
+Use a C++17 compiler with the Clang/GCC bit intrinsics, Python 3.10+ with NumPy, Lean 4.19 and Node. Keep assertions enabled. Run from the repository root.
+
+```sh
+python3 classify.py --input > /tmp/spaces.txt
+c++ -std=c++17 -O3 shifted.cpp -o /tmp/shifted
+/tmp/shifted 85 < /tmp/spaces.txt > /tmp/run85.txt
+diff shifted.txt /tmp/run85.txt
+c++ -std=c++17 -O3 -fsanitize=undefined -fno-sanitize-recover=all shifted.cpp -o /tmp/checked
+/tmp/checked 84 < /tmp/spaces.txt > /tmp/run84.txt
+diff shifted84.txt /tmp/run84.txt
+python3 classify.py /tmp/run85.txt /tmp/run84.txt | tail -1 | diff witnesses.json -
+python3 lift4.py | diff lift4.txt -
+python3 exact17.py --write | diff exact17.txt -
+python3 crosscheck.py
+python3 six.py | diff six.txt -
+python3 six.py --export | tail -1 | diff open26.json -
+lake build
+node test.cjs
+```
+
+The two thresholds trade computation for pruning. Neither run has a time or node cutoff. They share an implementation. Both enumerate **all 255 nonzero shifts**. A row gives the mask, four-spaces allowing four positions, three-spaces allowing three, complete sets, sets passing all slice checks, sets passing individual removal checks and solutions. Solution rows give decimal triples in first-factor search order. The data checker sorts products before comparing.
+
+The six numbers in each remaining case are zero-based catalogue indices. In the full formula the first two vectors use row-major input order. The third uses trace order, so its component at 4k+i updates output (i,k). Keep the first input on the left in every multiplication.
 
 ### Reproduce the 27-term reduction
 
@@ -42,7 +76,7 @@ python3 retention.py --export | tail -1 | diff open27.json -
 lake build
 ```
 
-[The checker](retention.py) verifies the lattice witnesses, independence tests and every omission set through five leaves. [Results](retention.txt) include 192 unresolved sets of five omissions from 201,376. These [zero-based leaf indices](open27.json) are the terms to add back to the remainder. For an example, run `python3 searchkeep.py next.cnf` to request 21 more products modulo four after retaining 27. See [SEARCH.md](SEARCH.md). The unrestricted search is separate.
+[The checker](retention.py) verifies the lattice witnesses, independence tests and every omission set through five leaves. [Results](retention.txt) include 192 sets of five omissions later excluded by Theorem 8 from 201,376. These [zero-based leaf indices](open27.json) are the terms to add back to the remainder. For an example, run `python3 searchkeep.py next.cnf` to request 21 more products modulo four after retaining 27. See [SEARCH.md](SEARCH.md). The unrestricted search is separate.
 
 ### Reproduce the 16-product exclusion
 
@@ -84,4 +118,4 @@ Run `python3 search48.py full.cnf` for all 48-product formulas modulo four, or `
 - Copyright 2022 DeepMind Technologies Limited. The 47 binary triples in verify.py and demo.js adapt [AlphaTensor](https://github.com/google-deepmind/alphatensor/tree/1949163da3bef7e3eb268a3ac015fd1c2dbfc767/algorithms), factorizations_f2.npz, key 4,4,4, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each column is packed in row order with bit 0 first. Source archive SHA-256 is 70f09f349d8d2874ef0e0e089459c7320f5aa3eef277df5ffa67f573709db2da.
 - [Fawzi et al.](https://doi.org/10.1038/s41586-022-05172-4) give the binary formula. An [earlier preprint](https://proofxiv.org/papers/e30bb664-4af4-4072-98ca-7b84c02e631a) addresses a correction retaining all 47 terms.
 
-Tiago de Gaspari · Independent AI-assisted research draft. Research priority and the full argument await independent review. The hosted Indago link covers only the original submission. The [revision 6 ZIP](indago.zip) includes the sources required for local checks.
+Tiago de Gaspari · Independent AI-assisted research draft. Research priority and the full argument await independent review. The hosted Indago link covers only the original submission. The older audit package covers revision 6. Use the repository for revision 7.

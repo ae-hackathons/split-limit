@@ -9,4 +9,4 @@ rev = "v4.19.0"
 
 [[lean_lib]]
 name = "Barrier"
-roots = ["Barrier", "Orbit", "Integral", "Attain", "Tight", "Four", "Retain", "Transport"]
+roots = ["Barrier", "Orbit", "Integral", "Attain", "Tight", "Four", "Retain", "Transport", "Capacity", "Witness", "IntegerCore", "Formula49"]
